@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GPS & Kamera Sinxronizasiya</title>
+  <title>Avto GPS & Kamera Sinxronizasiya</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -16,30 +16,13 @@
       max-width: 820px;
       margin: 0 auto;
     }
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 16px 0;
-    }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    button:hover {
-      background: #1d4ed8;
-    }
     video {
       width: 100%;
       max-width: 420px;
       border-radius: 10px;
       background: #020617;
       display: block;
+      margin: 14px 0;
     }
     .card {
       background: #1e293b;
@@ -58,21 +41,14 @@
 </head>
 <body>
   <div class="container">
-    <h2>GPS & Kamera Sinxronizasiyası</h2>
-    <p><strong>Status:</strong> <span id="status">Hazırdır</span></p>
-    <p><strong>Koordinatlar:</strong> <span id="coords">Hələ alınmayıb</span></p>
+    <h2>Avto GPS & Kamera Sinxronizasiyası</h2>
+    <p><strong>Status:</strong> <span id="status">Başladılır...</span></p>
+    <p><strong>Koordinatlar:</strong> <span id="coords">Gözlənilir...</span></p>
 
-    <div class="controls">
-      <button onclick="getLocation()">GPS Al</button>
-      <button onclick="startCamera()">Kameranı Aç</button>
-      <button onclick="captureAndSend()">Çək və Göndər</button>
-      <button onclick="fetchLogs()">Siyahını Yenilə</button>
-    </div>
-
-    <video id="video" autoplay playsinline></video>
+    <video id="video" autoplay playsinline muted></video>
     <canvas id="canvas" style="display:none;"></canvas>
 
-    <h3 style="margin-top:24px;">Son Qeydlər</h3>
+    <h3>Son Qeydlər</h3>
     <div id="logs"></div>
   </div>
 
@@ -87,42 +63,33 @@
       Prefer: "return=representation",
     };
 
-    let currentCoords = { lat: null, lng: null };
-    let cameraReady = false;
-
     const setStatus = (msg) => {
       document.getElementById("status").textContent = msg;
     };
 
     function getLocation() {
       return new Promise((resolve) => {
-        setStatus("GPS axtarılır...");
         if (!navigator.geolocation) {
-          setStatus("Brauzer GPS-i dəstəkləmir");
-          resolve(currentCoords);
+          resolve({ lat: null, lng: null });
           return;
         }
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            currentCoords = {
+            const coords = {
               lat: pos.coords.latitude,
               lng: pos.coords.longitude,
             };
             document.getElementById("coords").textContent =
-              `${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`;
-            setStatus("GPS alındı");
-            resolve(currentCoords);
+              `${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
+            resolve(coords);
           },
-          (err) => {
-            setStatus(`GPS xətası: ${err.message}`);
-            resolve(currentCoords);
-          },
-          { enableHighAccuracy: true }
+          () => resolve({ lat: null, lng: null }),
+          { enableHighAccuracy: true, timeout: 8000 }
         );
       });
     }
 
-    async function startCamera() {
+    async function startCameraAuto() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
@@ -130,51 +97,44 @@
         });
         const video = document.getElementById("video");
         video.srcObject = stream;
-        cameraReady = true;
-        setStatus("Kamera aktivdir");
+        await new Promise((r) => setTimeout(r, 1200)); // Kameranın fokuslanması üçün qısa fasilə
+        return true;
       } catch (err) {
-        setStatus(`Kamera xətası: ${err.message}`);
+        setStatus(`Kamera icazəsi/xətası: ${err.message}`);
+        return false;
       }
     }
 
-    async function captureAndSend() {
-      if (currentCoords.lat === null || currentCoords.lng === null) {
-        await getLocation();
+    function capturePhotoBase64() {
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      if (!video.videoWidth || !video.videoHeight) return null;
+
+      canvas.width = 640;
+      canvas.height = 480;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.6);
+    }
+
+    async function sendLog(coords, photoBase64) {
+      setStatus("Bazaya göndərilir...");
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/location_logs`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          lat: coords.lat,
+          lng: coords.lng,
+          photo_base64: photoBase64,
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
       }
-
-      let photoBase64 = null;
-      if (cameraReady) {
-        const video = document.getElementById("video");
-        const canvas = document.getElementById("canvas");
-        canvas.width = 640;
-        canvas.height = 480;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        photoBase64 = canvas.toDataURL("image/jpeg", 0.6);
-      }
-
-      try {
-        setStatus("Göndərilir...");
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/location_logs`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            lat: currentCoords.lat,
-            lng: currentCoords.lng,
-            photo_base64: photoBase64,
-          }),
-        });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(errText || `HTTP ${res.status}`);
-        }
-
-        setStatus("Uğurla göndərildi!");
-        fetchLogs();
-      } catch (err) {
-        setStatus(`Göndərmə xətası: ${err.message}`);
-      }
+      setStatus("Avtomatik göndərildi!");
+      fetchLogs();
     }
 
     async function fetchLogs() {
@@ -186,8 +146,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        const logsDiv = document.getElementById("logs");
-        logsDiv.innerHTML = data
+        document.getElementById("logs").innerHTML = data
           .map(
             (item) => `
           <div class="card">
@@ -208,7 +167,15 @@
       }
     }
 
+    async function runAutoSync() {
+      setStatus("GPS və kamera hazırlanır...");
+      const [coords, camOk] = await Promise.all([getLocation(), startCameraAuto()]);
+      const photoBase64 = camOk ? capturePhotoBase64() : null;
+      await sendLog(coords, photoBase64);
+    }
+
     fetchLogs();
+    runAutoSync();
     setInterval(fetchLogs, 4000);
   </script>
 </body>
