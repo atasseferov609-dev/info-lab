@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="az" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyunlar Aləmi | Kiberpank Oyun Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070913',
+                            card: '#0f1326',
+                            border: '#1e264a',
+                            cyan: '#00f3ff',
+                            pink: '#ff007f',
+                            purple: '#9d00ff',
+                            green: '#00ff88',
+                            yellow: '#ffea00'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Xüsusi Kiberpank Stil və Animasiyalar */
+        body {
+            background-color: #070913;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(157, 0, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.08), transparent 25%),
+                linear-gradient(rgba(15, 19, 38, 0.7) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 19, 38, 0.7) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.7), 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+
+        .game-card {
+            background: linear-gradient(145deg, rgba(15, 19, 38, 0.95), rgba(10, 13, 28, 0.98));
+            border: 1px solid rgba(0, 243, 255, 0.15);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: #00f3ff;
+            box-shadow: 0 10px 30px -10px rgba(0, 243, 255, 0.35);
+        }
+
+        .btn-cyber {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cyber:active {
+            transform: scale(0.96);
+        }
+
+        /* Yaddaş Kartı 3D Çevrilmə */
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .memory-card-front {
+            background: linear-gradient(135deg, #161d3b, #0c1024);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+        .memory-card-back {
+            background: linear-gradient(135deg, #1e133a, #2d114d);
+            border: 2px solid #ff007f;
+            transform: rotateY(180deg);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+        .memory-card.matched .memory-card-back {
+            border-color: #00ff88;
+            background: linear-gradient(135deg, #0d2b22, #123d30);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        /* 2048 Xana Rəngləri */
+        .tile-2 { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+        .tile-4 { background: #1e3a5f; color: #38bdf8; border: 1px solid #0284c7; }
+        .tile-8 { background: #311042; color: #e879f9; border: 1px solid #c026d3; }
+        .tile-16 { background: #4c0519; color: #fb7185; border: 1px solid #e11d48; }
+        .tile-32 { background: #431407; color: #fb923c; border: 1px solid #ea580c; }
+        .tile-64 { background: #422006; color: #facc15; border: 1px solid #ca8a04; }
+        .tile-128 { background: #064e3b; color: #34d399; border: 1px solid #059669; box-shadow: 0 0 12px rgba(52, 211, 153, 0.4); }
+        .tile-256 { background: #164e63; color: #22d3ee; border: 1px solid #0891b2; box-shadow: 0 0 15px rgba(34, 211, 238, 0.5); }
+        .tile-512 { background: #3b0764; color: #c084fc; border: 1px solid #9333ea; box-shadow: 0 0 18px rgba(192, 132, 252, 0.6); }
+        .tile-1024 { background: #701a75; color: #f0abfc; border: 1px solid #d946ef; box-shadow: 0 0 20px rgba(240, 171, 252, 0.7); }
+        .tile-2048 { background: linear-gradient(135deg, #ff007f, #00f3ff); color: #ffffff; font-weight: 900; box-shadow: 0 0 25px rgba(0, 243, 255, 0.9); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #070913; }
+        ::-webkit-scrollbar-thumb { background: #1e264a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Üst Naviqasiya Paneli (Navbar) -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-[#070913]/85 border-b border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Loqo -->
+            <div onclick="returnToLobby()" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyber-cyan to-cyber-purple flex items-center justify-center shadow-lg shadow-cyber-cyan/25 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-gamepad text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-gaming font-black text-lg sm:text-2xl tracking-wider text-white">
+                        OYUNLAR <span class="text-cyber-cyan neon-text-cyan">ALƏMİ</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400 tracking-widest uppercase">Kiberpank Oyun Mərkəzi</p>
+                </div>
+            </div>
+
+            <!-- Sağ İdarəetmə Düymələri -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Ümumi Xal Göstəricisi -->
+                <div class="hidden md:flex items-center gap-2 bg-cyber-card border border-cyber-border px-4 py-2 rounded-xl">
+                    <i class="fa-solid fa-trophy text-cyber-yellow"></i>
+                    <span class="text-xs text-slate-400">Ümumi Reytinq:</span>
+                    <span id="total-xp-display" class="font-gaming font-bold text-cyber-cyan">0 XP</span>
+                </div>
+
+                <!-- Səs Effektləri Düyməsi -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan text-slate-200 flex items-center gap-2 transition-all" title="Səs Effektləri">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-cyber-cyan"></i>
+                    <span id="sound-label" class="hidden sm:inline text-sm font-medium">Səs: Açıq</span>
+                </button>
+
+                <!-- Lobbiyə Qayıt Düyməsi (Yalnız oyun açıq olanda görünür) -->
+                <button id="nav-lobby-btn" onclick="returnToLobby()" class="hidden px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-cyber-pink/20 border border-cyber-pink text-cyber-pink hover:bg-cyber-pink hover:text-white font-semibold text-sm flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-grid-2"></i>
+                    <span>Lobbi</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ƏSAS MƏZMUN SAHƏSİ -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ==================== LOBBİ GÖRÜNÜŞÜ ==================== -->
+        <section id="lobby-view" class="space-y-8 animate-fadeIn">
+            
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0f1535] via-[#181038] to-[#0f1535] border border-cyber-cyan/30 p-6 sm:p-10 shadow-2xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan text-xs font-semibold tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-cyber-cyan animate-ping"></span>
+                        4 TAM FUNKSİONAL ARCADE OYUN
+                    </div>
+                    <h2 class="font-gaming text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+                        Reflekslərini Sına, <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan to-cyber-pink">Rekordları Qır!</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Heç bir yükləmə tələb olunmadan birbaşa brauzerdə oynaya biləcəyin yüksək sürətli kiber-oyunlar toplusu. Bütün nəticələrin avtomatik yadda saxlanılır.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="launchGame('snake')" class="btn-cyber px-6 py-3 rounded-xl bg-gradient-to-r from-cyber-cyan to-blue-600 text-slate-950 font-gaming font-bold text-sm shadow-lg shadow-cyber-cyan/30 hover:brightness-110 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> İNDİ OYNA
+                        </button>
+                        <button onclick="resetAllRecords()" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/50 text-slate-300 hover:text-red-400 text-sm font-medium transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Rekordları Sıfırla
+                        </button>
+                    </div>
+                </div>
+                <!-- Dekorativ Arxa Plan İkonu -->
+                <i class="fa-solid fa-dragon hidden lg:block absolute right-12 bottom-[-20px] text-[200px] text-cyber-cyan/5 pointer-events-none"></i>
+            </div>
+
+            <!-- Kateqoriya Filtrləri -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0" id="category-filters">
+                    <button onclick="filterGames('all')" data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-cyan text-slate-950 transition-all whitespace-nowrap">
+                        Hamısı (4)
+                    </button>
+                    <button onclick="filterGames('arcade')" data-cat="arcade" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-card text-slate-300 border border-cyber-border hover:border-cyber-cyan transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-ghost mr-1.5 text-cyber-cyan"></i>Arcade
+                    </button>
+                    <button onclick="filterGames('puzzle')" data-cat="puzzle" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-card text-slate-300 border border-cyber-border hover:border-cyber-pink transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-brain mr-1.5 text-cyber-pink"></i>Zəka & Yaddaş
+                    </button>
+                    <button onclick="filterGames('reflex')" data-cat="reflex" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-card text-slate-300 border border-cyber-border hover:border-cyber-green transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-bolt mr-1.5 text-cyber-green"></i>Reaksiya
+                    </button>
+                </div>
+
+                <div class="text-xs text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-cyber-green"></i>
+                    <span>Mobil və Klaviatura dəstəyi aktivdir</span>
+                </div>
+            </div>
+
+            <!-- Oyun Kartları Şəbəkəsi (Grid) -->
+            <div id="games-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- 1. NEON İLAN OYUNU -->
+                <div class="game-card rounded-2xl p-6 flex flex-col justify-between" data-category="arcade">
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyber-green/10 border border-cyber-green/40 flex items-center justify-center text-cyber-green text-2xl shadow-inner">
+                                <i class="fa-solid fa-staff-snake"></i>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyber-green/15 text-cyber-green text-xs font-bold uppercase tracking-wider">Arcade</span>
+                                <span class="text-xs text-slate-400 mt-1.5">Rekord: <strong id="card-best-snake" class="text-white font-gaming">0</strong></span>
+                            </div>
+                        </div>
+                        <h3 class="font-gaming text-xl font-bold text-white mb-2">Neon İlan (Cyber Snake)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Klassik ilan oyununun neon versiyası! Enerji kürələrini topla, ilanını böyüt və divarlara dəymədən ən yüksək xalı yığ. 3 fərqli sürət rejimi mövcuddur.
+                        </p>
+                    </div>
+                    <button onclick="launchGame('snake')" class="btn-cyber w-full py-3.5 rounded-xl bg-cyber-green/20 hover:bg-cyber-green text-cyber-green hover:text-slate-950 border border-cyber-green/50 font-gaming font-bold text-sm tracking-wider transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> OYUNA BAŞLA
+                    </button>
+                </div>
+
+                <!-- 2. YADDAŞ KARTLARI -->
+                <div class="game-card rounded-2xl p-6 flex flex-col justify-between" data-category="puzzle">
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyber-pink/10 border border-cyber-pink/40 flex items-center justify-center text-cyber-pink text-2xl">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyber-pink/15 text-cyber-pink text-xs font-bold uppercase tracking-wider">Zəka & Yaddaş</span>
+                                <span class="text-xs text-slate-400 mt-1.5">Ən az gediş: <strong id="card-best-memory" class="text-white font-gaming">-</strong></span>
+                            </div>
+                        </div>
+                        <h3 class="font-gaming text-xl font-bold text-white mb-2">Kiber Yaddaş (Memory Match)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Kiber-simvolların yerini yadında saxla və eyni cütləri ən az gedişlə tap. Beyin sürətini və vizual yaddaşını gücləndirən dinamik tapmaca.
+                        </p>
+                    </div>
+                    <button onclick="launchGame('memory')" class="btn-cyber w-full py-3.5 rounded-xl bg-cyber-pink/20 hover:bg-cyber-pink text-cyber-pink hover:text-white border border-cyber-pink/50 font-gaming font-bold text-sm tracking-wider transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> OYUNA BAŞLA
+                    </button>
+                </div>
+
+                <!-- 3. REAKSİYA VƏ HƏDƏF TESTİ -->
+                <div class="game-card rounded-2xl p-6 flex flex-col justify-between" data-category="reflex">
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyber-cyan/10 border border-cyber-cyan/40 flex items-center justify-center text-cyber-cyan text-2xl">
+                                <i class="fa-solid fa-crosshairs"></i>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyber-cyan/15 text-cyber-cyan text-xs font-bold uppercase tracking-wider">Reaksiya</span>
+                                <span class="text-xs text-slate-400 mt-1.5">Ən sürətli: <strong id="card-best-aim" class="text-white font-gaming">-</strong></span>
+                            </div>
+                        </div>
+                        <h3 class="font-gaming text-xl font-bold text-white mb-2">Reaksiya və Hədəf (Aim Trainer)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Ekranda anidən yaranan neon hədəfləri millisaniyələr içində vur! E-idmançılar üçün hazırlanmış peşəkar reaksiya və dəqiqlik testi.
+                        </p>
+                    </div>
+                    <button onclick="launchGame('aim')" class="btn-cyber w-full py-3.5 rounded-xl bg-cyber-cyan/20 hover:bg-cyber-cyan text-cyber-cyan hover:text-slate-950 border border-cyber-cyan/50 font-gaming font-bold text-sm tracking-wider transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> OYUNA BAŞLA
+                    </button>
+                </div>
+
+                <!-- 4. 2048 ARCADE PUZZLE -->
+                <div class="game-card rounded-2xl p-6 flex flex-col justify-between" data-category="puzzle">
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyber-purple/10 border border-cyber-purple/40 flex items-center justify-center text-cyber-purple text-2xl">
+                                <i class="fa-solid fa-cubes-stacked"></i>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyber-purple/15 text-cyber-purple text-xs font-bold uppercase tracking-wider">Strategiya</span>
+                                <span class="text-xs text-slate-400 mt-1.5">Rekord: <strong id="card-best-2048" class="text-white font-gaming">0</strong></span>
+                            </div>
+                        </div>
+                        <h3 class="font-gaming text-xl font-bold text-white mb-2">2048 Neon Bloklar</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Eyni rəqəmli enerji bloklarını birləşdirərək 2048 xalına çat! Ox düymələri və ya ekranda sürüşdürmə (swipe) ilə rahat idarəetmə.
+                        </p>
+                    </div>
+                    <button onclick="launchGame('2048')" class="btn-cyber w-full py-3.5 rounded-xl bg-cyber-purple/20 hover:bg-cyber-purple text-cyber-purple hover:text-white border border-cyber-purple/50 font-gaming font-bold text-sm tracking-wider transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> OYUNA BAŞLA
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== OYUN ARENASI GÖRÜNÜŞÜ ==================== -->
+        <section id="arena-view" class="hidden space-y-6">
+            
+            <!-- Arena Üst İdarəetmə Paneli -->
+            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="returnToLobby()" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-cyber-cyan/20 border border-white/10 hover:border-cyber-cyan text-slate-200 hover:text-cyber-cyan flex items-center justify-center transition-all" title="Geri Qayıt">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 id="arena-game-title" class="font-gaming text-lg sm:text-2xl font-bold text-white">Oyun Adı</h2>
+                        <p id="arena-game-subtitle" class="text-xs text-slate-400">Oyun təlimatı</p>
+                    </div>
+                </div>
+
+                <!-- Oyun İçi Statistika -->
+                <div class="flex items-center gap-3 sm:gap-6">
+                    <div class="bg-[#070913] border border-cyber-border px-4 py-2 rounded-xl text-center">
+                        <span id="stat-1-label" class="block text-[10px] uppercase tracking-wider text-slate-400">Xal</span>
+                        <span id="stat-1-val" class="font-gaming text-base sm:text-xl font-bold text-cyber-cyan">0</span>
+                    </div>
+                    <div class="bg-[#070913] border border-cyber-border px-4 py-2 rounded-xl text-center">
+                        <span id="stat-2-label" class="block text-[10px] uppercase tracking-wider text-slate-400">Rekord</span>
+                        <span id="stat-2-val" class="font-gaming text-base sm:text-xl font-bold text-cyber-yellow">0</span>
+                    </div>
+                    <button id="arena-restart-btn" onclick="restartCurrentGame()" class="px-4 py-2.5 rounded-xl bg-cyber-cyan/20 hover:bg-cyber-cyan text-cyber-cyan hover:text-slate-950 border border-cyber-cyan/50 font-semibold text-sm flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span class="hidden sm:inline">Yenidən</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Oyun Konteynerləri -->
+            <div class="bg-cyber-card/80 border border-cyber-border rounded-3xl p-4 sm:p-8 flex flex-col items-center justify-center min-h-[460px] relative overflow-hidden">
+                
+                <!-- 1. SNAKE ARENA -->
+                <div id="game-container-snake" class="hidden w-full flex flex-col items-center space-y-4">
+                    <!-- Sürət Seçimi -->
+                    <div class="flex items-center gap-2 bg-[#070913] p-1.5 rounded-xl border border-cyber-border">
+                        <button onclick="setSnakeSpeed(140, this)" class="snake-diff-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">Asan</button>
+                        <button onclick="setSnakeSpeed(100, this)" class="snake-diff-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyber-green text-slate-950 transition-all">Orta</button>
+                        <button onclick="setSnakeSpeed(65, this)" class="snake-diff-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">Ekstrem</button>
+                    </div>
+
+                    <!-- Canvas Sahəsi -->
+                    <div class="relative w-full max-w-[440px] aspect-square rounded-2xl overflow-hidden border-2 border-cyber-green/50 shadow-[0_0_30px_rgba(0,255,136,0.15)] bg-[#05070f]">
+                        <canvas id="snake-canvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Oyun Bitdi / Pauza Örtüyü -->
+                        <div id="snake-overlay" class="hidden absolute inset-0 bg-[#070913]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
+                            <h3 id="snake-overlay-title" class="font-gaming text-2xl sm:text-3xl font-black text-cyber-pink neon-text-pink">OYUN BİTDİ!</h3>
+                            <p id="snake-overlay-desc" class="text-slate-300 text-sm">Yığdığın xal: <strong class="text-cyber-cyan font-gaming">0</strong></p>
+                            <button onclick="initSnakeGame()" class="px-6 py-3 rounded-xl bg-cyber-green text-slate-950 font-gaming font-bold text-sm hover:brightness-110 transition-all">
+                                <i class="fa-solid fa-play mr-1"></i> TƏKRAR OYNA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mobil İdarəetmə Düymələri (D-Pad) -->
+                    <div class="grid grid-cols-3 gap-2 w-44 sm:hidden pt-2">
+                        <div></div>
+                        <button onclick="changeSnakeDir(0, -1)" class="h-12 rounded-xl bg-white/10 active:bg-cyber-green active:text-slate-950 flex items-center justify-center text-lg"><i class="fa-solid fa-chevron-up"></i></button>
+                        <div></div>
+                        <button onclick="changeSnakeDir(-1, 0)" class="h-12 rounded-xl bg-white/10 active:bg-cyber-green active:text-slate-950 flex items-center justify-center text-lg"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="changeSnakeDir(0, 1)" class="h-12 rounded-xl bg-white/10 active:bg-cyber-green active:text-slate-950 flex items-center justify-center text-lg"><i class="fa-solid fa-chevron-down"></i></button>
+                        <button onclick="changeSnakeDir(1, 0)" class="h-12 rounded-xl bg-white/10 active:bg-cyber-green active:text-slate-950 flex items-center justify-center text-lg"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <p class="hidden sm:block text-xs text-slate-400">İdarəetmə: <kbd class="px-2 py-0.5 bg-white/10 rounded">W A S D</kbd> və ya <kbd class="px-2 py-0.5 bg-white/10 rounded">Ox Düymələri</kbd> | Pauza: <kbd class="px-2 py-0.5 bg-white/10 rounded">Boşluq (Space)</kbd></p>
+                </div>
+
+                <!-- 2. MEMORY MATCH ARENA -->
+                <div id="game-container-memory" class="hidden w-full max-w-lg flex flex-col items-center space-y-5">
+                    <div class="flex items-center justify-between w-full px-2 text-sm text-slate-300">
+                        <span><i class="fa-regular fa-clock text-cyber-pink mr-1"></i> Vaxt: <strong id="memory-timer" class="font-gaming text-white">00:00</strong></span>
+                        <span><i class="fa-solid fa-layer-group text-cyber-cyan mr-1"></i> Tapılan: <strong id="memory-pairs" class="font-gaming text-white">0/8</strong></span>
+                    </div>
+
+                    <div id="memory-grid" class="grid grid-cols-4 gap-3 sm:gap-4 w-full aspect-square">
+                        <!-- Kartlar JS ilə yaradılacaq -->
+                    </div>
+
+                    <div id="memory-win-banner" class="hidden w-full p-4 rounded-2xl bg-cyber-green/15 border border-cyber-green text-center space-y-2">
+                        <p class="font-gaming text-lg font-bold text-cyber-green">TƏBRİKLƏR! BÜTÜN CÜTLƏR TAPILDI!</p>
+                        <p id="memory-win-stats" class="text-xs text-slate-300"></p>
+                    </div>
+                </div>
+
+                <!-- 3. AIM / REACTION TRAINER ARENA -->
+                <div id="game-container-aim" class="hidden w-full max-w-2xl flex flex-col items-center space-y-4">
+                    <div class="flex items-center justify-between w-full text-xs sm:text-sm text-slate-300 bg-[#070913] px-4 py-2.5 rounded-xl border border-cyber-border">
+                        <span>Hədəf: <strong id="aim-progress" class="font-gaming text-cyber-cyan">0 / 15</strong></span>
+                        <span>Orta Reaksiya: <strong id="aim-avg-ms" class="font-gaming text-cyber-green">0 ms</strong></span>
+                        <span>Qaçırılan: <strong id="aim-misses" class="font-gaming text-cyber-pink">0</strong></span>
+                    </div>
+
+                    <div id="aim-board" onmousedown="handleBoardMiss(event)" class="relative w-full h-[360px] sm:h-[400px] rounded-2xl bg-[#05070f] border-2 border-cyber-cyan/40 overflow-hidden cursor-crosshair shadow-inner">
+                        <!-- Başlanğıc Ekranı -->
+                        <div id="aim-start-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070913]/85 p-6 text-center space-y-4 z-10">
+                            <div class="w-16 h-16 rounded-full bg-cyber-cyan/20 border border-cyber-cyan flex items-center justify-center text-cyber-cyan text-3xl animate-pulse">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <h3 class="font-gaming text-xl font-bold text-white">Reaksiya Testinə Hazırsan?</h3>
+                            <p class="text-slate-400 text-sm max-w-md">Ardıcıl 15 neon hədəf görünəcək. Onları mümkün qədər tez vur. Boş yerə klikləmək cərimə saniyəsi əlavə edir!</p>
+                            <button onclick="startAimGame(event)" class="px-6 py-3 rounded-xl bg-cyber-cyan text-slate-950 font-gaming font-bold text-sm hover:brightness-110 transition-all">
+                                TESTƏ BAŞLA
+                            </button>
+                        </div>
+
+                        <!-- Dinamik Hədəf Nöqtəsi -->
+                        <button id="aim-target" onmousedown="hitAimTarget(event)" class="hidden absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-cyber-pink to-cyber-cyan p-1 shadow-[0_0_20px_#00f3ff] hover:scale-105 active:scale-90 transition-transform flex items-center justify-center">
+                            <span class="w-full h-full rounded-full bg-[#070913] flex items-center justify-center">
+                                <span class="w-3 h-3 rounded-full bg-cyber-cyan animate-ping"></span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 2048 ARCADE PUZZLE ARENA -->
+                <div id="game-container-2048" class="hidden w-full max-w-md flex flex-col items-center space-y-5">
+                    <div id="board-2048" class="w-full aspect-square bg-[#05070f] p-3 rounded-2xl border-2 border-cyber-purple/50 grid grid-cols-4 gap-2.5 sm:gap-3 shadow-[0_0_30px_rgba(157,0,255,0.15)] touch-none">
+                        <!-- 16 xana JS ilə doldurulacaq -->
+                    </div>
+
+                    <div id="gameover-2048" class="hidden w-full p-4 rounded-2xl bg-cyber-pink/15 border border-cyber-pink text-center space-y-2">
+                        <p class="font-gaming text-lg font-bold text-cyber-pink">GEDİŞ QALMADI!</p>
+                        <button onclick="init2048Game()" class="px-5 py-2 rounded-xl bg-cyber-purple text-white font-gaming text-xs font-bold">YENİDƏN BAŞLA</button>
+                    </div>
+
+                    <p class="text-xs text-slate-400 text-center">
+                        Klaviatura oxları ilə və ya ekranda barmağınızı sürüşdürərək (Swipe) blokları birləşdirin.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Məlumat Paneli (Footer) -->
+    <footer class="border-t border-cyber-border bg-[#05070f] py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyber-green"></span>
+                <span><strong class="text-white font-gaming">OYUNLAR ALƏMİ</strong> &copy; 2026 — Bütün hüquqlar qorunur.</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Web Audio Sintezator Aktivdir</span>
+                <span>•</span>
+                <span>Yaddaş: LocalStorage</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT MƏNTİQİ ==================== -->
+    <script>
+        /* ==========================================================================
+           1. SƏS SİNTEZATORU (WEB AUDIO API - Xarici fayl tələb etmir)
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'eat' || type === 'match') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.07); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.14); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'hit') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.06);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.4);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === 'win') {
+                    osc.type = 'square';
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                    });
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch (e) {
+                console.warn("Audio xətası:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyber-cyan';
+                label.textContent = 'Səs: Açıq';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                label.textContent = 'Səs: Bağlı';
+            }
+        }
+
+        /* ==========================================================================
+           2. REKORDLAR VƏ NAVİQASİYA İDARƏETMƏSİ (LocalStorage)
+           ========================================================================== */
+        const STORAGE_KEY = 'oyunlar_alemi_records_v1';
+        let records = {
+            snake: 0,
+            memory: null, // ən az gediş sayı
+            aim: null,    // ən sürətli orta ms
+            game2048: 0,
+            xp: 0
+        };
+
+        function loadRecords() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    records = { ...records, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error("Yaddaş oxunmadı:", e);
+            }
+            updateLobbyStatsUI();
+        }
+
+        function saveRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {
+                console.error("Yaddaşa yazılmadı:", e);
+            }
+            updateLobbyStatsUI();
+        }
+
+        function addXP(amount) {
+            records.xp += amount;
+            saveRecords();
+        }
+
+        function updateLobbyStatsUI() {
+            document.getElementById('total-xp-display').textContent = `${records.xp} XP`;
+            document.getElementById('card-best-snake').textContent = records.snake;
+            document.getElementById('card-best-memory').textContent = records.memory ? `${records.memory} gediş` : '-';
+            document.getElementById('card-best-aim').textContent = records.aim ? `${records.aim} ms` : '-';
+            document.getElementById('card-best-2048').textContent = records.game2048;
+        }
+
+        function resetAllRecords() {
+            playSound('click');
+            records = { snake: 0, memory: null, aim: null, game2048: 0, xp: 0 };
+            saveRecords();
+        }
+
+        function filterGames(category) {
+            playSound('click');
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-cyan text-slate-950 transition-all whitespace-nowrap';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-cyber-card text-slate-300 border border-cyber-border hover:border-cyber-cyan transition-all whitespace-nowrap';
+                }
+            });
+
+            document.querySelectorAll('.game-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        let currentGame = null;
+
+        function launchGame(gameId) {
+            playSound('click');
+            stopAllGames();
+            currentGame = gameId;
+
+            document.getElementById('lobby-view').classList.add('hidden');
+            document.getElementById('arena-view').classList.remove('hidden');
+            document.getElementById('nav-lobby-btn').classList.remove('hidden');
+
+            // Bütün oyun konteynerlərini gizlət
+            ['snake', 'memory', 'aim', '2048'].forEach(id => {
+                document.getElementById(`game-container-${id}`).classList.add('hidden');
+            });
+
+            // Seçilmiş oyunu aktivləşdir
+            document.getElementById(`game-container-${gameId}`).classList.remove('hidden');
+
+            if (gameId === 'snake') {
+                document.getElementById('arena-game-title').textContent = 'Neon İlan (Cyber Snake)';
+                document.getElementById('arena-game-subtitle').textContent = 'Enerji kürələrini topla və böyü!';
+                document.getElementById('stat-1-label').textContent = 'Cari Xal';
+                document.getElementById('stat-2-label').textContent = 'Rekord';
+                document.getElementById('stat-2-val').textContent = records.snake;
+                initSnakeGame();
+            } else if (gameId === 'memory') {
+                document.getElementById('arena-game-title').textContent = 'Kiber Yaddaş';
+                document.getElementById('arena-game-subtitle').textContent = 'Eyni kiber-ikonları ən az gedişlə uyğunlaşdır';
+                document.getElementById('stat-1-label').textContent = 'Gedişlər';
+                document.getElementById('stat-2-label').textContent = 'Rekord';
+                document.getElementById('stat-2-val').textContent = records.memory ? `${records.memory}` : '-';
+                initMemoryGame();
+            } else if (gameId === 'aim') {
+                document.getElementById('arena-game-title').textContent = 'Reaksiya və Hədəf Testi';
+                document.getElementById('arena-game-subtitle').textContent = '15 hədəfi maksimum sürətlə vur';
+                document.getElementById('stat-1-label').textContent = 'Son Reaksiya';
+                document.getElementById('stat-2-label').textContent = 'Ən Yaxşı Orta';
+                document.getElementById('stat-2-val').textContent = records.aim ? `${records.aim}ms` : '-';
+                resetAimUI();
+            } else if (gameId === '2048') {
+                document.getElementById('arena-game-title').textContent = '2048 Neon Bloklar';
+                document.getElementById('arena-game-subtitle').textContent = 'Rəqəmləri birləşdirərək 2048 yarat';
+                document.getElementById('stat-1-label').textContent = 'Xal';
+                document.getElementById('stat-2-label').textContent = 'Rekord';
+                document.getElementById('stat-2-val').textContent = records.game2048;
+                init2048Game();
+            }
+        }
+
+        function returnToLobby() {
+            playSound('click');
+            stopAllGames();
+            currentGame = null;
+            document.getElementById('arena-view').classList.add('hidden');
+            document.getElementById('nav-lobby-btn').classList.add('hidden');
+            document.getElementById('lobby-view').classList.remove('hidden');
+            updateLobbyStatsUI();
+        }
+
+        function restartCurrentGame() {
+            playSound('click');
+            if (!currentGame) return;
+            launchGame(currentGame);
+        }
+
+        function stopAllGames() {
+            if (snakeInterval) clearInterval(snakeInterval);
+            if (memoryTimerInterval) clearInterval(memoryTimerInterval);
+        }
+
+        /* ==========================================================================
+           3. OYUN 1: NEON İLAN (CYBER SNAKE)
+           ========================================================================== */
+        let snakeInterval = null;
+        let snakeSpeed = 100;
+        let snake = [];
+        let food = { x: 10, y: 10 };
+        let dx = 1, dy = 0;
+        let nextDx = 1, nextDy = 0;
+        let snakeScore = 0;
+        let snakePaused = false;
+        let snakeGameOver = false;
+        const GRID_SIZE = 20;
+
+        function setSnakeSpeed(speed, btn) {
+            playSound('click');
+            snakeSpeed = speed;
+            document.querySelectorAll('.snake-diff-btn').forEach(b => {
+                b.className = 'snake-diff-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+            });
+            btn.className = 'snake-diff-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyber-green text-slate-950 transition-all';
+            initSnakeGame();
+        }
+
+        function initSnakeGame() {
+            if (snakeInterval) clearInterval(snakeInterval);
+            const canvas = document.getElementById('snake-canvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = 400;
+            canvas.height = 400;
+
+            snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            dx = 1; dy = 0;
+            nextDx = 1; nextDy = 0;
+            snakeScore = 0;
+            snakePaused = false;
+            snakeGameOver = false;
+
+            document.getElementById('stat-1-val').textContent = '0';
+            document.getElementById('snake-overlay').classList.add('hidden');
+            spawnFood();
+
+            snakeInterval = setInterval(updateSnake, snakeSpeed);
+        }
+
+        function spawnFood() {
+            while (true) {
+                food = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE)
+                };
+                if (!snake.some(seg => seg.x === food.x && seg.y === food.y)) break;
+            }
+        }
+
+        function changeSnakeDir(newDx, newDy) {
+            if (snakeGameOver || snakePaused) return;
+            // Əks istiqamətə dönməyin qarşısını al
+            if (newDx !== 0 && dx === -newDx) return;
+            if (newDy !== 0 && dy === -newDy) return;
+            nextDx = newDx;
+            nextDy = newDy;
+        }
+
+        function updateSnake() {
+            if (snakePaused || snakeGameOver) return;
+
+            dx = nextDx;
+            dy = nextDy;
+
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+            // Divar və ya özünə dəymə yoxlanışı
+            if (
+                head.x < 0 || head.x >= GRID_SIZE ||
+                head.y < 0 || head.y >= GRID_SIZE ||
+                snake.some(seg => seg.x === head.x && seg.y === head.y)
+            ) {
+                endSnakeGame();
+                return;
+            }
+
+            snake.unshift(head);
+
+            // Yemək yeyildimi?
+            if (head.x === food.x && head.y === food.y) {
+                playSound('eat');
+                snakeScore += 10;
+                addXP(5);
+                document.getElementById('stat-1-val').textContent = snakeScore;
+                if (snakeScore > records.snake) {
+                    records.snake = snakeScore;
+                    document.getElementById('stat-2-val').textContent = records.snake;
+                    saveRecords();
+                }
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            drawSnake();
+        }
+
+        function drawSnake() {
+            const canvas = document.getElementById('snake-canvas');
+            const ctx = canvas.getContext('2d');
+            const cellSize = canvas.width / GRID_SIZE;
+
+            // Arxa plan
+            ctx.fillStyle = '#05070f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Tor xətləri
+            ctx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * cellSize, 0);
+                ctx.lineTo(i * cellSize, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellSize);
+                ctx.lineTo(canvas.width, i * cellSize);
+                ctx.stroke();
+            }
+
+            // Enerji Kürəsi (Food)
+            ctx.save();
+            ctx.shadowColor = '#ff007f';
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = '#ff007f';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * cellSize + cellSize / 2,
+                food.y * cellSize + cellSize / 2,
+                cellSize * 0.38,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            ctx.restore();
+
+            // İlanın Bədəni
+            snake.forEach((seg, index) => {
+                ctx.save();
+                if (index === 0) {
+                    ctx.shadowColor = '#00f3ff';
+                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = '#00f3ff';
+                } else {
+                    ctx.fillStyle = index % 2 === 0 ? '#00ff88' : '#00cc6a';
+                }
+                const pad = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(
+                    seg.x * cellSize + pad,
+                    seg.y * cellSize + pad,
+                    cellSize - pad * 2,
+                    cellSize - pad * 2,
+                    5
+                );
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function endSnakeGame() {
+            snakeGameOver = true;
+            clearInterval(snakeInterval);
+            playSound('gameover');
+            const overlay = document.getElementById('snake-overlay');
+            document.getElementById('snake-overlay-title').textContent = 'OYUN BİTDİ!';
+            document.getElementById('snake-overlay-desc').innerHTML = `Yığdığın xal: <strong class="text-cyber-cyan font-gaming text-lg">${snakeScore}</strong>`;
+            overlay.classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           4. OYUN 2: KİBER YADDAŞ (MEMORY MATCH)
+           ========================================================================== */
+        const MEMORY_ICONS = [
+            'fa-robot', 'fa-bolt', 'fa-dragon', 'fa-rocket',
+            'fa-skull', 'fa-gem', 'fa-ghost', 'fa-satellite'
+        ];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+        let memorySeconds = 0;
+        let memoryTimerInterval = null;
+        let memoryLock = false;
+
+        function initMemoryGame() {
+            if (memoryTimerInterval) clearInterval(memoryTimerInterval);
+            matchedPairs = 0;
+            memoryMoves = 0;
+            memorySeconds = 0;
+            flippedCards = [];
+            memoryLock = false;
+
+            document.getElementById('stat-1-val').textContent = '0';
+            document.getElementById('memory-pairs').textContent = '0/8';
+            document.getElementById('memory-timer').textContent = '00:00';
+            document.getElementById('memory-win-banner').classList.add('hidden');
+
+            // Kartları qarışdır
+            const deck = [...MEMORY_ICONS, ...MEMORY_ICONS].sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+
+            deck.forEach((icon, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.icon = icon;
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-front">
+                            <i class="fa-solid fa-question text-cyber-cyan/40 text-xl sm:text-2xl"></i>
+                        </div>
+                        <div class="memory-card-back">
+                            <i class="fa-solid ${icon} text-white text-2xl sm:text-3xl"></i>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => flipMemoryCard(card));
+                grid.appendChild(card);
+            });
+
+            memoryTimerInterval = setInterval(() => {
+                memorySeconds++;
+                const mins = String(Math.floor(memorySeconds / 60)).padStart(2, '0');
+                const secs = String(memorySeconds % 60).padStart(2, '0');
+                document.getElementById('memory-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function flipMemoryCard(card) {
+            if (memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            playSound('click');
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                memoryLock = true;
+                memoryMoves++;
+                document.getElementById('stat-1-val').textContent = memoryMoves;
+
+                const [c1, c2] = flippedCards;
+                if (c1.dataset.icon === c2.dataset.icon) {
+                    setTimeout(() => {
+                        playSound('match');
+                        c1.classList.add('matched');
+                        c2.classList.add('matched');
+                        flippedCards = [];
+                        memoryLock = false;
+                        matchedPairs++;
+                        document.getElementById('memory-pairs').textContent = `${matchedPairs}/8`;
+
+                        if (matchedPairs === 8) {
+                            finishMemoryGame();
+                        }
+                    }, 350);
+                } else {
+                    setTimeout(() => {
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                        flippedCards = [];
+                        memoryLock = false;
+                    }, 750);
+                }
+            }
+        }
+
+        function finishMemoryGame() {
+            clearInterval(memoryTimerInterval);
+            playSound('win');
+            addXP(40);
+
+            if (!records.memory || memoryMoves < records.memory) {
+                records.memory = memoryMoves;
+                document.getElementById('stat-2-val').textContent = records.memory;
+                saveRecords();
+            }
+
+            const banner = document.getElementById('memory-win-banner');
+            document.getElementById('memory-win-stats').textContent = `${memoryMoves} gediş və ${memorySeconds} saniyə ərzində tamamladın! (+40 XP)`;
+            banner.classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           5. OYUN 3: REAKSİYA VƏ HƏDƏF TESTİ (AIM TRAINER)
+           ========================================================================== */
+        let aimActive = false;
+        let aimHits = 0;
+        let aimMisses = 0;
+        let aimTargetSpawnTime = 0;
+        let aimReactionTimes = [];
+        const AIM_TOTAL_TARGETS = 15;
+
+        function resetAimUI() {
+            aimActive = false;
+            aimHits = 0;
+            aimMisses = 0;
+            aimReactionTimes = [];
+            document.getElementById('stat-1-val').textContent = '0 ms';
+            document.getElementById('aim-progress').textContent = `0 / ${AIM_TOTAL_TARGETS}`;
+            document.getElementById('aim-avg-ms').textContent = '0 ms';
+            document.getElementById('aim-misses').textContent = '0';
+            document.getElementById('aim-target').classList.add('hidden');
+            document.getElementById('aim-start-screen').classList.remove('hidden');
+        }
+
+        function startAimGame(e) {
+            if (e) e.stopPropagation();
+            playSound('click');
+            aimActive = true;
+            aimHits = 0;
+            aimMisses = 0;
+            aimReactionTimes = [];
+            document.getElementById('aim-start-screen').classList.add('hidden');
+            spawnAimTarget();
+        }
+
+        function spawnAimTarget() {
+            const target = document.getElementById('aim-target');
+            // 12% - 88% arası koordinatlar ki kənardan çıxmasın
+            const randomX = Math.floor(Math.random() * 76) + 12;
+            const randomY = Math.floor(Math.random() * 76) + 12;
+
+            target.style.left = `${randomX}%`;
+            target.style.top = `${randomY}%`;
+            target.classList.remove('hidden');
+            aimTargetSpawnTime = performance.now();
+        }
+
+        function hitAimTarget(e) {
+            e.stopPropagation();
+            if (!aimActive) return;
+
+            playSound('hit');
+            const reaction = Math.round(performance.now() - aimTargetSpawnTime);
+            aimReactionTimes.push(reaction);
+            aimHits++;
+
+            const avg = Math.round(aimReactionTimes.reduce((a, b) => a + b, 0) / aimReactionTimes.length);
+
+            document.getElementById('stat-1-val').textContent = `${reaction} ms`;
+            document.getElementById('aim-progress').textContent = `${aimHits} / ${AIM_TOTAL_TARGETS}`;
+            document.getElementById('aim-avg-ms').textContent = `${avg} ms`;
+
+            if (aimHits >= AIM_TOTAL_TARGETS) {
+                finishAimGame(avg);
+            } else {
+                spawnAimTarget();
+            }
+        }
+
+        function handleBoardMiss(e) {
+            if (!aimActive) return;
+            playSound('gameover');
+            aimMisses++;
+            // Hər səhv klikə görə 150ms cərimə əlavə olunur
+            aimReactionTimes.push(aimReactionTimes.length ? aimReactionTimes[aimReactionTimes.length - 1] + 150 : 600);
+            document.getElementById('aim-misses').textContent = aimMisses;
+        }
+
+        function finishAimGame(avgMs) {
+            aimActive = false;
+            document.getElementById('aim-target').classList.add('hidden');
+            playSound('win');
+            addXP(35);
+
+            if (!records.aim || avgMs < records.aim) {
+                records.aim = avgMs;
+                document.getElementById('stat-2-val').textContent = `${avgMs}ms`;
+                saveRecords();
+            }
+
+            const startScreen = document.getElementById('aim-start-screen');
+            startScreen.innerHTML = `
+                <div class="w-16 h-16 rounded-full bg-cyber-green/20 border border-cyber-green flex items-center justify-center text-cyber-green text-3xl">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 class="font-gaming text-2xl font-bold text-white">Test Tamamlandı!</h3>
+                <p class="text-slate-300 text-sm">Orta Reaksiya Sürətin: <strong class="text-cyber-cyan font-gaming text-lg">${avgMs} ms</strong> | Qaçırılan: <strong class="text-cyber-pink">${aimMisses}</strong></p>
+                <button onclick="startAimGame(event)" class="px-6 py-3 rounded-xl bg-cyber-cyan text-slate-950 font-gaming font-bold text-sm hover:brightness-110 transition-all">
+                    YENİDƏN SINA
+                </button>
+            `;
+            startScreen.classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           6. OYUN 4: 2048 NEON BLOKLAR
+           ========================================================================== */
+        let grid2048 = [];
+        let score2048 = 0;
+
+        function init2048Game() {
+            grid2048 = Array(4).fill().map(() => Array(4).fill(0));
+            score2048 = 0;
+            document.getElementById('stat-1-val').textContent = '0';
+            document.getElementById('gameover-2048').classList.add('hidden');
+
+            addRandomTile2048();
+            addRandomTile2048();
+            render2048Board();
+        }
+
+        function addRandomTile2048() {
+            const emptyCells = [];
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    if (grid2048[r][c] === 0) emptyCells.push({ r, c });
+                }
+            }
+            if (emptyCells.length === 0) return;
+            const { r, c } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            grid2048[r][c] = Math.random() < 0.9 ? 2 : 4;
+        }
+
+        function render2048Board() {
+            const board = document.getElementById('board-2048');
+            board.innerHTML = '';
+
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const val = grid2048[r][c];
+                    const cell = document.createElement('div');
+                    cell.className = `rounded-xl flex items-center justify-center font-gaming text-xl sm:text-2xl font-bold transition-all duration-150 ${
+                        val === 0 ? 'bg-[#0f1326] border border-white/5' : `tile-${val <= 2048 ? val : 2048}`
+                    }`;
+                    cell.textContent = val === 0 ? '' : val;
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function slideRow(row) {
+            let arr = row.filter(val => val !== 0);
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] === arr[i + 1]) {
+                    arr[i] *= 2;
+                    score2048 += arr[i];
+                    arr[i + 1] = 0;
+                }
+            }
+            arr = arr.filter(val => val !== 0);
+            while (arr.length < 4) arr.push(0);
+            return arr;
+        }
+
+        function move2048(direction) {
+            if (currentGame !== '2048') return;
+            const prevGrid = JSON.stringify(grid2048);
+
+            if (direction === 'LEFT') {
+                for (let r = 0; r < 4; r++) grid2048[r] = slideRow(grid2048[r]);
+            } else if (direction === 'RIGHT') {
+                for (let r = 0; r < 4; r++) grid2048[r] = slideRow(grid2048[r].reverse()).reverse();
+            } else if (direction === 'UP') {
+                for (let c = 0; c < 4; c++) {
+                    let col = [grid2048[0][c], grid2048[1][c], grid2048[2][c], grid2048[3][c]];
+                    col = slideRow(col);
+                    for (let r = 0; r < 4; r++) grid2048[r][c] = col[r];
+                }
+            } else if (direction === 'DOWN') {
+                for (let c = 0; c < 4; c++) {
+                    let col = [grid2048[3][c], grid2048[2][c], grid2048[1][c], grid2048[0][c]];
+                    col = slideRow(col);
+                    for (let r = 0; r < 4; r++) grid2048[3 - r][c] = col[r];
+                }
+            }
+
+            if (prevGrid !== JSON.stringify(grid2048)) {
+                playSound('click');
+                addRandomTile2048();
+                render2048Board();
+
+                document.getElementById('stat-1-val').textContent = score2048;
+                if (score2048 > records.game2048) {
+                    records.game2048 = score2048;
+                    document.getElementById('stat-2-val').textContent = records.game2048;
+                    saveRecords();
+                }
+
+                if (check2048GameOver()) {
+                    playSound('gameover');
+                    addXP(20);
+                    document.getElementById('gameover-2048').classList.remove('hidden');
+                }
+            }
+        }
+
+        function check2048GameOver() {
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    if (grid2048[r][c] === 0) return false;
+                    if (c < 3 && grid2048[r][c] === grid2048[r][c + 1]) return false;
+                    if (r < 3 && grid2048[r][c] === grid2048[r + 1][c]) return false;
+                }
+            }
+            return true;
+        }
+
+        /* ==========================================================================
+           7. QLOBAL KLAVİATURA VƏ TOUCH (SWIPE) İDARƏETMƏSİ
+           ========================================================================== */
+        window.addEventListener('keydown', (e) => {
+            if (!currentGame) return;
+
+            // Ox düymələrinin səhifəni sürüşdürməsinin qarşısını al
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+
+            if (currentGame === 'snake') {
+                if (e.code === 'ArrowUp' || e.code === 'KeyW') changeSnakeDir(0, -1);
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') changeSnakeDir(0, 1);
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') changeSnakeDir(-1, 0);
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') changeSnakeDir(1, 0);
+                if (e.code === 'Space' && !snakeGameOver) {
+                    snakePaused = !snakePaused;
+                    const overlay = document.getElementById('snake-overlay');
+                    if (snakePaused) {
+                        document.getElementById('snake-overlay-title').textContent = 'PAUZA';
+                        document.getElementById('snake-overlay-desc').textContent = 'Davam etmək üçün Boşluq (Space) düyməsini bas';
+                        overlay.classList.remove('hidden');
+                    } else {
+                        overlay.classList.add('hidden');
+                    }
+                }
+            } else if (currentGame === '2048') {
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') move2048('LEFT');
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') move2048('RIGHT');
+                if (e.code === 'ArrowUp' || e.code === 'KeyW') move2048('UP');
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') move2048('DOWN');
+            }
+        });
+
+        // Mobil cihazlar üçün 2048 və Snake Swipe dəstəyi
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!currentGame) return;
+            const dxTouch = e.changedTouches[0].screenX - touchStartX;
+            const dyTouch = e.changedTouches[0].screenY - touchStartY;
+
+            if (Math.abs(dxTouch) < 30 && Math.abs(dyTouch) < 30) return;
+
+            if (Math.abs(dxTouch) > Math.abs(dyTouch)) {
+                if (dxTouch > 0) {
+                    if (currentGame === '2048') move2048('RIGHT');
+                    if (currentGame === 'snake') changeSnakeDir(1, 0);
+                } else {
+                    if (currentGame === '2048') move2048('LEFT');
+                    if (currentGame === 'snake') changeSnakeDir(-1, 0);
+                }
+            } else {
+                if (dyTouch > 0) {
+                    if (currentGame === '2048') move2048('DOWN');
+                    if (currentGame === 'snake') changeSnakeDir(0, 1);
+                } else {
+                    if (currentGame === '2048') move2048('UP');
+                    if (currentGame === 'snake') changeSnakeDir(0, -1);
+                }
+            }
+        }, { passive: true });
+
+        // Səhifə yükləndikdə rekordları oxu
+        window.onload = () => {
+            loadRecords();
+        };
+    </script>
+</body>
+</html>
